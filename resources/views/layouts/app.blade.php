@@ -4,19 +4,21 @@
 
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
     <meta name="color-scheme" content="light dark">
     <script>
-        if (localStorage.getItem('_x_isDarkMode') === 'true' || !('_x_isDarkMode' in localStorage)) {
+        try {
+            document.documentElement.classList.toggle('dark', localStorage.getItem('_x_isDarkMode') !== 'false');
+        } catch {
             document.documentElement.classList.add('dark');
-        } else {
-            document.documentElement.classList.remove('dark');
         }
     </script>
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>{{ config('app.name', 'SPBP Rolog Polda NTB') }}</title>
     <link rel="icon" href="{{ asset('rolog.png') }}">
+
+    @vite(['resources/css/layout.css', 'resources/js/app.js'])
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,58 +28,19 @@
 
     <!-- Hotwire Turbo Drive (SPA Navigation) -->
     <meta name="turbo-prefetch" content="true">
-    <script type="module" data-turbo-track="reload">
-        import * as Turbo from 'https://cdn.jsdelivr.net/npm/@hotwired/turbo@8.0.12/+esm';
-        window.Turbo = Turbo;
-        Turbo.config.forms.mode = "optin";
-    </script>
-
-    <!-- Styles & Scripts -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        'brand-primary': '#0062ff',
-                        'brand-dark': '#0a0a0b',
-                        'slate': {
-                            800: '#1e293b',
-                            900: '#0f172a',
-                            950: '#020617'
-                        }
-                    },
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        outfit: ['Outfit', 'sans-serif']
-                    }
-                }
-            }
-        }
-    </script>
-    <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/persist@3.x.x/dist/cdn.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.x.x/dist/cdn.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/apexcharts" data-turbo-track="reload"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" data-turbo-track="reload"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/apexcharts" data-turbo-track="reload"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/sweetalert2@11" data-turbo-track="reload"></script>
     <link rel="stylesheet" href="{{ asset('vendor/flatpickr/flatpickr.min.css') }}">
-    <script src="{{ asset('vendor/flatpickr/flatpickr.min.js') }}"></script>
-    <script src="{{ asset('vendor/flatpickr/id.js') }}"></script>
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     @stack('head')
 
     <style>
         .swal2-container {
             z-index: 99999 !important;
-        }
-
-        [x-cloak] {
-            display: none !important;
         }
 
         @keyframes shimmerText {
@@ -770,10 +733,21 @@
                 border-top-color: #94a3b8 !important;
             }
 
-            @media (max-width: 768px) {
+            @media (max-width: 767px) {
                 .overflow-x-auto {
                     -webkit-overflow-scrolling: touch;
                     scrollbar-width: thin;
+                }
+            }
+
+            .app-shell {
+                height: var(--bbm-viewport-height);
+            }
+
+            @media (max-width: 767px) {
+                .filter-sheet {
+                    bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px) + var(--keyboard-inset, 0px));
+                    max-height: min(22rem, calc(var(--visual-height, var(--bbm-viewport-height)) - 1.5rem));
                 }
             }
 
@@ -872,7 +846,7 @@
 </head>
 
 <body
-    class="h-full font-sans antialiased text-slate-800 dark:text-slate-200 overflow-hidden bg-white dark:bg-slate-900 relative selection:bg-brand-primary/30 selection:text-slate-900 dark:text-white transition-colors duration-300"
+    class="bbm-screen h-full font-sans antialiased text-slate-800 dark:text-slate-200 overflow-hidden bg-white dark:bg-slate-900 relative selection:bg-brand-primary/30 selection:text-slate-900 dark:text-white transition-colors duration-300"
     x-data="{ sidebarOpen: false, desktopSidebarOpen: $persist(true) }" @sidebar-close.window="sidebarOpen = false"
     @sidebar-open.window="sidebarOpen = true">
     <!-- Ultra-Fast Nano Top Progress Bar (Satu-satunya indikator loading modern secepat kilat) -->
@@ -886,11 +860,11 @@
         class="fixed inset-0 z-[-1] overflow-hidden pointer-events-none bg-white dark:bg-slate-900 transition-colors duration-300">
     </div>
 
-    <div class="flex h-full min-h-full">
+    <div class="app-shell flex">
         @include('layouts.sidebar')
 
         <!-- Main Content Wrapper -->
-        <div class="flex flex-1 flex-col overflow-hidden relative z-0">
+        <div class="flex min-w-0 flex-1 flex-col overflow-hidden relative z-0">
             @include('layouts.header')
 
             <!-- Global Notification Pop-Up (SweetAlert2) -->
@@ -981,7 +955,7 @@
             @endif
 
             <!-- Main Content Area -->
-            <main class="flex-1 min-w-0 w-full overflow-y-auto overflow-x-hidden custom-scrollbar" id="main-content">
+            <main class="flex-1 min-h-0 min-w-0 w-full overflow-y-auto overflow-x-hidden custom-scrollbar pb-[env(safe-area-inset-bottom)]" id="main-content">
                 {{ $slot }}
             </main>
         </div>
@@ -990,6 +964,8 @@
     <script>
         // Universal Custom Select Enhancer (100% Identik dengan Desain Pilihan User)
         window.initCustomSelects = window.initCustomSelects || (() => {
+            let closeActiveMenu = null;
+
             const getContextIcon = (select) => {
                 const name = (select.name || select.id || '').toLowerCase();
                 if (name.includes('satker')) {
@@ -1015,21 +991,21 @@
                 return 'Cari...';
             };
 
-            const targets = document.querySelectorAll('select.tom-select:not([data-custom-select-init]):not([data-no-custom-select]):not([name="per_page"]), form[method="GET"] select:not([data-custom-select-init]):not([data-no-custom-select]):not([name="per_page"]), .filter-card select:not([data-custom-select-init]):not([data-no-custom-select]):not([name="per_page"])');
-
-            targets.forEach(select => {
-                if (select.dataset.customSelectInit) return;
+            const enhance = select => {
+                if (select.multiple || select.size > 1 || select.tomselect) return;
                 select.dataset.customSelectInit = 'true';
+                select.dataset.customSelectDisplay = select.style.display;
                 select.style.display = 'none';
 
                 const wrapper = document.createElement('div');
-                wrapper.className = 'custom-select-wrapper';
+                wrapper.className = 'custom-select-wrapper min-w-0 max-w-full';
                 if (select.classList.contains('w-full')) wrapper.classList.add('w-full');
                 if (select.classList.contains('flex-1')) wrapper.classList.add('flex-1');
 
                 const trigger = document.createElement('button');
                 trigger.type = 'button';
-                trigger.className = 'w-full py-2.5 px-3 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-white/10 rounded-xl text-xs font-medium text-left flex items-center justify-between transition-all hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none';
+                trigger.className = 'w-full min-h-11 md:min-h-0 py-2.5 px-3 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-white/10 rounded-xl text-xs font-medium text-left flex items-center justify-between transition-all hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:ring-2 focus-visible:ring-blue-500';
+                trigger.setAttribute('aria-expanded', 'false');
 
                 const iconHtml = getContextIcon(select);
                 const placeholderText = getSearchPlaceholder(select);
@@ -1038,14 +1014,15 @@
                     const selectedOpt = select.options[select.selectedIndex] || select.options[0];
                     const labelText = selectedOpt ? selectedOpt.textContent.trim() : 'Pilih...';
                     const hasSelected = select.value !== '';
+                    const canClear = hasSelected && Array.from(select.options).some(option => option.value === '' && !option.disabled);
 
                     trigger.innerHTML = `
                         <div class="flex items-center gap-2 truncate pr-2">
                             ${iconHtml}
-                            <span class="truncate font-semibold ${hasSelected ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400'}">${labelText}</span>
+                            <span class="custom-select-label truncate font-semibold ${hasSelected ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400'}"></span>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0 text-slate-400">
-                            ${hasSelected ? `
+                            ${canClear ? `
                                 <span class="custom-select-clear p-0.5 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400 hover:text-rose-500 transition-colors" title="Reset">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                                 </span>
@@ -1055,6 +1032,7 @@
                             </svg>
                         </div>
                     `;
+                    trigger.querySelector('.custom-select-label').textContent = labelText;
 
                     const clearBtn = trigger.querySelector('.custom-select-clear');
                     if (clearBtn) {
@@ -1063,9 +1041,6 @@
                             select.value = '';
                             updateTrigger();
                             select.dispatchEvent(new Event('change', { bubbles: true }));
-                            if (select.getAttribute('onchange')) {
-                                try { eval(select.getAttribute('onchange')); } catch (err) { }
-                            }
                         });
                     }
                 };
@@ -1080,23 +1055,20 @@
                 const closeMenu = () => {
                     if (menu && menu.parentNode) menu.remove();
                     if (backdrop && backdrop.parentNode) backdrop.remove();
-                    trigger.classList.remove('ring-2', 'ring-blue-500', 'border-transparent', 'active');
+                    trigger.classList.remove('ring-2', 'ring-blue-500', 'border-transparent');
+                    trigger.setAttribute('aria-expanded', 'false');
                     const chev = trigger.querySelector('.custom-select-chevron');
                     if (chev) chev.style.transform = '';
                     menu = null;
                     backdrop = null;
+                    if (closeActiveMenu === closeMenu) closeActiveMenu = null;
                 };
 
                 const openMenu = () => {
-                    document.querySelectorAll('.custom-select-menu').forEach(m => m.remove());
-                    document.querySelectorAll('.custom-select-backdrop').forEach(b => b.remove());
-                    document.querySelectorAll('.custom-select-trigger.active, button.active').forEach(t => {
-                        t.classList.remove('ring-2', 'ring-blue-500', 'border-transparent', 'active');
-                        const c = t.querySelector('.custom-select-chevron');
-                        if (c) c.style.transform = '';
-                    });
-
-                    trigger.classList.add('ring-2', 'ring-blue-500', 'border-transparent', 'active');
+                    closeActiveMenu?.();
+                    closeActiveMenu = closeMenu;
+                    trigger.classList.add('ring-2', 'ring-blue-500', 'border-transparent');
+                    trigger.setAttribute('aria-expanded', 'true');
                     const chev = trigger.querySelector('.custom-select-chevron');
                     if (chev) chev.style.transform = 'rotate(180deg)';
 
@@ -1110,12 +1082,11 @@
                         menu.style.position = 'fixed';
                         menu.style.left = '12px';
                         menu.style.right = '12px';
-                        menu.style.bottom = '16px';
+                        menu.classList.add('filter-sheet');
                         menu.style.top = 'auto';
                         menu.style.width = 'auto';
                         menu.style.maxWidth = '460px';
                         menu.style.margin = '0 auto';
-                        menu.style.maxHeight = '72vh';
                         menu.style.zIndex = '99999';
                         menu.style.borderRadius = '1.25rem';
                         menu.style.boxShadow = '0 -10px 30px -5px rgba(0, 0, 0, 0.4)';
@@ -1129,7 +1100,7 @@
                                 ${iconHtml}
                                 <span class="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">${placeholderText.replace('Cari ', 'Pilih ')}</span>
                             </div>
-                            <button type="button" class="close-mobile-select p-1 text-slate-400 hover:text-slate-600 dark:hover:text-white rounded-lg">
+                            <button type="button" aria-label="Tutup pilihan" class="close-mobile-select grid h-11 w-11 place-items-center text-slate-400 hover:text-slate-600 dark:hover:text-white rounded-lg">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                             </button>
                         `;
@@ -1200,44 +1171,35 @@
                             const isSelected = opt.value === select.value;
                             const item = document.createElement('button');
                             item.type = 'button';
-                            item.className = 'w-full text-left px-3 py-2.5 sm:py-2 rounded-lg text-xs flex items-center justify-between transition-colors min-h-[40px] select-none ' +
+                            item.disabled = opt.disabled || Boolean(opt.closest('optgroup')?.disabled);
+                            item.className = 'w-full text-left px-3 py-2.5 md:py-2 rounded-lg text-xs flex items-center justify-between transition-colors min-h-11 md:min-h-10 select-none disabled:opacity-50 ' +
                                 (isSelected
                                     ? 'bg-blue-600/10 text-blue-600 dark:bg-blue-500/20 dark:text-white font-bold'
                                     : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 active:bg-blue-50 dark:active:bg-slate-800');
 
                             item.innerHTML = `
-                                <span class="flex items-center gap-2 truncate pr-2">
+                                <span class="flex min-w-0 items-center gap-2 pr-2">
                                     ${isSelected ? '<span class="w-2 h-2 rounded-full bg-blue-500 shrink-0"></span>' : ''}
-                                    <span class="truncate">${text}</span>
+                                    <span class="custom-option-label min-w-0 break-words"></span>
                                 </span>
                                 ${isSelected ? '<svg class="w-4 h-4 text-blue-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>' : ''}
                             `;
+                            item.querySelector('.custom-option-label').textContent = text;
 
-                            const handleSelect = (e) => {
-                                if (e) e.preventDefault();
+                            item.addEventListener('click', () => {
                                 select.value = opt.value;
                                 updateTrigger();
                                 closeMenu();
                                 select.dispatchEvent(new Event('change', { bubbles: true }));
-                                if (select.getAttribute('onchange')) {
-                                    try {
-                                        if (typeof select.onchange === 'function') {
-                                            select.onchange();
-                                        } else {
-                                            eval(select.getAttribute('onchange'));
-                                        }
-                                    } catch (err) {
-                                        console.warn('onchange eval error:', err);
-                                    }
-                                }
-                            };
-
-                            item.addEventListener('click', handleSelect);
+                            });
                             optionsContainer.appendChild(item);
                         });
 
                         if (count === 0) {
-                            optionsContainer.innerHTML = `<div class="px-3 py-4 text-center text-xs text-slate-400">Tidak ditemukan "${filterText}"</div>`;
+                            const emptyState = document.createElement('div');
+                            emptyState.className = 'px-3 py-4 text-center text-xs text-slate-400 break-words';
+                            emptyState.textContent = `Tidak ditemukan "${filterText}"`;
+                            optionsContainer.appendChild(emptyState);
                         }
                     };
 
@@ -1255,10 +1217,13 @@
                     }
                     backdrop.style.zIndex = '99998';
                     backdrop.addEventListener('click', closeMenu);
-                    backdrop.addEventListener('touchstart', (e) => {
-                        e.preventDefault();
-                        closeMenu();
-                    }, { passive: false });
+                    menu.addEventListener('keydown', (event) => {
+                        if (event.key === 'Escape') {
+                            event.stopPropagation();
+                            closeMenu();
+                            trigger.focus();
+                        }
+                    });
 
                     document.body.appendChild(backdrop);
                     document.body.appendChild(menu);
@@ -1308,39 +1273,42 @@
                     updateTrigger();
                     syncDisabled();
                 });
-            });
-        });
+            };
 
-        if (!window.customSelectBound) {
-            window.customSelectBound = true;
-            document.addEventListener('DOMContentLoaded', window.initCustomSelects);
-            document.addEventListener('turbo:load', window.initCustomSelects);
-            document.addEventListener('turbo:render', window.initCustomSelects);
+            const init = () => {
+                const candidates = document.querySelectorAll('select.tom-select, form[method="GET"] select, .filter-card select');
+                candidates.forEach(select => {
+                    if (!select.matches('[data-custom-select-init], [data-no-custom-select], [name="per_page"]')) {
+                        enhance(select);
+                    }
+                });
+            };
+
+            const desktopViewport = window.matchMedia('(min-width: 768px)');
+            desktopViewport.addEventListener('change', () => closeActiveMenu?.());
             window.addEventListener('resize', () => {
-                if (window.innerWidth < 768) return;
-                document.querySelectorAll('.custom-select-menu').forEach(m => m.remove());
-                document.querySelectorAll('.custom-select-backdrop').forEach(b => b.remove());
-                document.querySelectorAll('.custom-select-trigger.active, button.active').forEach(t => {
-                    t.classList.remove('ring-2', 'ring-blue-500', 'border-transparent', 'active');
-                    const c = t.querySelector('.custom-select-chevron');
-                    if (c) c.style.transform = '';
-                });
+                if (desktopViewport.matches) closeActiveMenu?.();
             }, { passive: true });
-            window.addEventListener('scroll', (e) => {
-                if (window.innerWidth < 768) return;
-                if (e && e.target) {
-                    if (e.target.closest && e.target.closest('.custom-select-menu')) return;
-                    if (e.target.classList && (e.target.classList.contains('custom-select-menu') || e.target.classList.contains('custom-select-options'))) return;
+            window.addEventListener('scroll', (event) => {
+                if (desktopViewport.matches && !event.target.closest?.('.custom-select-menu')) {
+                    closeActiveMenu?.();
                 }
-                document.querySelectorAll('.custom-select-menu').forEach(m => m.remove());
-                document.querySelectorAll('.custom-select-backdrop').forEach(b => b.remove());
-                document.querySelectorAll('.custom-select-trigger.active, button.active').forEach(t => {
-                    t.classList.remove('ring-2', 'ring-blue-500', 'border-transparent', 'active');
-                    const c = t.querySelector('.custom-select-chevron');
-                    if (c) c.style.transform = '';
-                });
             }, { passive: true, capture: true });
-        }
+            document.addEventListener('turbo:before-cache', () => {
+                closeActiveMenu?.();
+                document.querySelectorAll('select[data-custom-select-init]').forEach(select => {
+                    const wrapper = select.nextElementSibling;
+                    if (wrapper?.classList.contains('custom-select-wrapper')) wrapper.remove();
+                    select.style.display = select.dataset.customSelectDisplay;
+                    delete select.dataset.customSelectDisplay;
+                    delete select.dataset.customSelectInit;
+                });
+            });
+            document.addEventListener('DOMContentLoaded', init);
+            document.addEventListener('turbo:load', init);
+            document.addEventListener('turbo:render', init);
+            return init;
+        })();
         if (document.readyState === 'complete' || document.readyState === 'interactive') {
             setTimeout(window.initCustomSelects, 30);
         }
@@ -2137,10 +2105,11 @@
             @if(!$hasFilledSatisfactionThisMonth)
                 <!-- Mandatory Monthly Satisfaction Survey Modal for Admin Satker -->
                 <div id="mandatory-satisfaction-modal"
-                    class="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md select-none overflow-y-auto"
+                    role="dialog" aria-modal="true" aria-labelledby="satisfaction-title"
+                    class="fixed inset-0 z-[99999] flex items-start justify-center p-3 sm:p-4 bg-slate-950/85 backdrop-blur-md overflow-y-auto overscroll-contain"
                     x-data="{ selectedRating: null, note: '', isSubmitting: false }" @keydown.escape.window.prevent="">
                     <div
-                        class="relative w-full max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-3xl shadow-2xl p-6 sm:p-8 overflow-hidden my-auto pointer-events-auto">
+                        class="relative w-full max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-3xl shadow-2xl p-4 sm:p-8 overflow-hidden my-auto pointer-events-auto">
                         <!-- Ambient Glow -->
                         <div class="absolute -top-16 -right-16 w-48 h-48 bg-amber-500/10 rounded-full blur-3xl pointer-events-none">
                         </div>
@@ -2150,7 +2119,7 @@
 
                         <div class="relative z-10">
                             <!-- Badge & Period -->
-                            <div class="flex items-center justify-between mb-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                                 <span
                                     class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 uppercase tracking-wider">
                                     <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
@@ -2163,7 +2132,7 @@
 
                             <!-- Title & Description -->
                             <div class="text-left mb-6">
-                                <h3 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+                                <h3 id="satisfaction-title" class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
                                     Indeks Kepuasan Layanan BBM
                                 </h3>
                                 <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
@@ -2244,7 +2213,7 @@
                                     </label>
                                     <textarea id="satisfaction-note" name="note" rows="2" x-model="note" maxlength="255"
                                         placeholder="Tuliskan masukan atau saran Anda terkait pelayanan BBM..."
-                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-800/60 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 text-xs focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition-all resize-none"></textarea>
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-800/60 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 text-base md:text-xs focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition-all resize-none"></textarea>
                                 </div>
 
                                 <!-- Submit Button (Disabled jika belum pilih rating) -->

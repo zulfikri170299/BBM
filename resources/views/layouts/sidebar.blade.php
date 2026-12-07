@@ -1,7 +1,8 @@
 {{-- sidebar.blade.php --}}
 
 <!-- Mobile Sidebar Overlay -->
-<div x-show="sidebarOpen" x-cloak class="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true">
+<div id="mobile-sidebar" x-show="sidebarOpen" x-cloak class="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true"
+     aria-label="Menu navigasi" @keydown.escape.window="if (sidebarOpen) { sidebarOpen = false; $nextTick(() => document.getElementById('mobile-sidebar-trigger').focus()); }">
     <div x-show="sidebarOpen" 
          x-transition:enter="transition-opacity ease-linear duration-300" 
          x-transition:enter-start="opacity-0" 
@@ -18,7 +19,7 @@
          x-transition:leave="transition ease-in-out duration-300 transform" 
          x-transition:leave-start="translate-x-0" 
          x-transition:leave-end="-translate-x-full" 
-         class="relative flex h-full w-full max-w-[240px] flex-1 flex-col bg-white dark:bg-slate-900 pb-4 pt-5 transition-colors duration-300">
+         class="relative flex h-full w-full max-w-[min(18rem,85vw)] flex-col bg-white dark:bg-slate-900 pb-[max(1rem,env(safe-area-inset-bottom))] pt-5 transition-colors duration-300">
          
         <div class="flex items-center justify-between px-4">
             <div class="flex items-center gap-3">
@@ -36,7 +37,7 @@
             </button>
         </div>
 
-        <nav class="mt-4 flex-1 px-4 space-y-1 overflow-y-auto custom-scrollbar pb-24"
+        <nav class="mt-4 min-h-0 flex-1 px-4 space-y-1 overflow-y-auto overscroll-contain custom-scrollbar"
             @click="if ($event.target.closest('a')) { sidebarOpen = false; }"
             x-data="{ 
                 reportsOpen: {{ (request()->routeIs('admin.laporan-slog.*') || request()->routeIs('admin.nominatif.*') || request()->routeIs('admin.laporan-topup.*') || request()->routeIs('admin.laporan-triwulan.*') || request()->routeIs('admin.laporan-stok-bbm.*') || request()->routeIs('admin.laporan-harian.*') || request()->routeIs('admin.riwayat.*') || request()->routeIs('admin.ba.*') || request()->routeIs('admin.laporan-sisa.*') || request()->routeIs('admin.laporan-hutang.*') || request()->routeIs('admin.laporan-potong.*') || request()->routeIs('admin.saldo-dialihkan.*')) ? 'true' : 'false' }},

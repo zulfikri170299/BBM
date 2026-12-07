@@ -76,8 +76,8 @@
                 </div>
             </div>
 
-            <!-- Action Buttons Bar (Always 1 Single Row) -->
-            <div class="flex items-center gap-2 shrink-0 flex-nowrap overflow-x-auto pb-1 lg:pb-0">
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center gap-2 lg:justify-end">
                 <a href="{{ route('satker.kendaraans.export') }}"
                     class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold rounded-xl shadow-sm shadow-emerald-600/20 transition-all text-xs flex items-center gap-1.5 shrink-0 whitespace-nowrap"
                     title="Export Data ke Excel">
@@ -550,7 +550,7 @@
         <template x-teleport="body">
             <div x-show="showAlasan" style="display: none;" class="relative z-[9999]" aria-labelledby="modal-title" role="dialog" aria-modal="true">
                 <div x-show="showAlasan" x-transition.opacity class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" @click="showAlasan = false"></div>
-                <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
+                <div class="fixed inset-0 z-10 overflow-y-auto overscroll-contain">
                     <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
                         <div x-show="showAlasan" x-transition:enter="ease-out duration-300"
                             x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"

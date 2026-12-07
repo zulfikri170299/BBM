@@ -18,7 +18,7 @@
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
-                        <h1 class="text-xl sm:text-2xl font-black text-slate-800 dark:text-white tracking-tight">Saldo Yang di Alihkan (Super Admin)</h1>
+                        <h1 class="text-lg sm:text-2xl font-black text-slate-800 dark:text-white tracking-tight">Saldo Yang di Alihkan (Super Admin)</h1>
                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
                             {{ number_format($riwayat->total()) }} Pemotongan
                         </span>
@@ -43,12 +43,12 @@
         </div>
 
         <!-- KPI Summary Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 compact-summary-grid">
             <!-- Card 1: Total Saldo Dialihkan -->
             <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-white/10 p-5 shadow-sm relative overflow-hidden group hover:border-amber-500/40 transition-all">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Saldo Dialihkan</span>
-                    <div class="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                    <div class="summary-icon w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M19 14l-7 7m0 0l-7-7m7 7V3" />
@@ -56,7 +56,7 @@
                     </div>
                 </div>
                 <div class="mt-3 flex items-baseline gap-1.5">
-                    <span class="text-2xl sm:text-3xl font-black text-slate-800 dark:text-white tabular-nums">
+                    <span class="summary-value text-2xl sm:text-3xl font-black text-slate-800 dark:text-white tabular-nums">
                         {{ number_format($totalSemuaLiter, 0, ',', '.') }}
                     </span>
                     <span class="text-xs font-bold text-slate-400">Liter</span>
@@ -71,7 +71,7 @@
             <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-white/10 p-5 shadow-sm relative overflow-hidden group hover:border-blue-500/40 transition-all">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Dialihkan Pertamax</span>
-                    <div class="w-9 h-9 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                    <div class="summary-icon w-9 h-9 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M19 14l-7 7m0 0l-7-7m7 7V3" />
@@ -79,7 +79,7 @@
                     </div>
                 </div>
                 <div class="mt-3 flex items-baseline gap-1.5">
-                    <span class="text-2xl sm:text-3xl font-black text-blue-600 dark:text-blue-400 tabular-nums">
+                    <span class="summary-value text-2xl sm:text-3xl font-black text-blue-600 dark:text-blue-400 tabular-nums">
                         {{ number_format($totalPertamax, 0, ',', '.') }}
                     </span>
                     <span class="text-xs font-bold text-slate-400">Liter</span>
@@ -96,7 +96,7 @@
             <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-white/10 p-5 shadow-sm relative overflow-hidden group hover:border-emerald-500/40 transition-all">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Dialihkan Pertamina Dex</span>
-                    <div class="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                    <div class="summary-icon w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M19 14l-7 7m0 0l-7-7m7 7V3" />
@@ -104,7 +104,7 @@
                     </div>
                 </div>
                 <div class="mt-3 flex items-baseline gap-1.5">
-                    <span class="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
+                    <span class="summary-value text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
                         {{ number_format($totalDex, 0, ',', '.') }}
                     </span>
                     <span class="text-xs font-bold text-slate-400">Liter</span>

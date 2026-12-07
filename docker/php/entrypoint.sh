@@ -39,9 +39,12 @@ fi
 # Selalu sinkronkan folder build (Vite/Tailwind assets) agar up-to-date setelah rebuild image
 if [ -d /public-init/build ]; then
     echo "==> [Entrypoint] Sinkronisasi aset frontend (public/build)..."
-    rm -rf /var/www/html/public/build
-    cp -r /public-init/build /var/www/html/public/
-    chown -R www-data:www-data /var/www/html/public/build
+    BUILD_DIR=/var/www/html/public/build
+    mkdir -p "$BUILD_DIR/assets"
+    cp -r /public-init/build/assets/. "$BUILD_DIR/assets/"
+    cp /public-init/build/manifest.json "$BUILD_DIR/manifest.json.tmp"
+    chown -R www-data:www-data "$BUILD_DIR"
+    mv -f "$BUILD_DIR/manifest.json.tmp" "$BUILD_DIR/manifest.json"
 fi
 
 # -------------------------------------------------------

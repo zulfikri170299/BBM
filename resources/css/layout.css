@@ -1,0 +1,85 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+    --bbm-viewport-height: 100vh;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+@supports (height: 100dvh) {
+    :root {
+        --bbm-viewport-height: 100dvh;
+    }
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+@media screen and (max-width: 767px) {
+    .bbm-screen {
+        --bbm-text-base: 0.875rem;
+        --bbm-text-lg: 0.9375rem;
+        --bbm-text-xl: 1rem;
+        --bbm-text-2xl: 1.0625rem;
+        --bbm-text-3xl: 1.1875rem;
+        --bbm-text-4xl: 1.3125rem;
+        --bbm-text-5xl: 1.5rem;
+        --bbm-text-6xl: 1.75rem;
+        --bbm-text-7xl: 2rem;
+        --bbm-text-8xl: 2.25rem;
+        --bbm-text-9xl: 2.5rem;
+        --bbm-leading-base: 1.4;
+        --bbm-leading-lg: 1.35;
+        --bbm-leading-xl: 1.3;
+        --bbm-leading-2xl: 1.3;
+        --bbm-leading-3xl: 1.25;
+        --bbm-leading-4xl: 1.25;
+    }
+
+    /* Keep editable controls at Safari's no-auto-zoom size. */
+    .bbm-screen :is(input:not([type]), input[type="text"], input[type="search"], input[type="email"],
+        input[type="number"], input[type="password"], input[type="tel"], input[type="url"],
+        input[type="date"], input[type="time"], input[type="datetime-local"], select, textarea) {
+        font-size: 1rem;
+    }
+
+    .bbm-screen .swal2-container .swal2-title {
+        font-size: var(--bbm-text-2xl);
+        line-height: var(--bbm-leading-2xl);
+    }
+
+    .bbm-screen .swal2-container .swal2-html-container {
+        font-size: var(--bbm-text-base);
+    }
+}
+
+@media (max-width: 639px) {
+    .compact-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+    }
+
+    .compact-summary-grid > * {
+        min-width: 0;
+        padding: 0.625rem;
+        overflow-wrap: anywhere;
+    }
+
+    .compact-summary-grid .summary-icon {
+        display: none;
+    }
+
+    .compact-summary-grid .summary-value {
+        font-size: 1rem;
+        line-height: 1.25;
+    }
+
+    .compact-summary-grid :is(.items-baseline, .summary-breakdown) {
+        flex-wrap: wrap;
+        column-gap: 0.25rem;
+        row-gap: 0.125rem;
+    }
+}

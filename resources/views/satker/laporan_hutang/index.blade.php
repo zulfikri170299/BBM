@@ -3,7 +3,7 @@
         <!-- Page Title & Action Header -->
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
-                <h1 class="text-xl sm:text-2xl font-bold text-slate-800 dark:text-white tracking-tight">
+                <h1 class="text-lg sm:text-2xl font-bold text-slate-800 dark:text-white tracking-tight">
                     Laporan Hutang BBM
                 </h1>
                 <p class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 mt-1">
@@ -27,7 +27,7 @@
             $totSudah = $totalPertamaxSudah + $totalDexSudah;
             $totSemua = $totBelum + $totSudah;
         @endphp
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 compact-summary-grid">
             <!-- Belum Lunas (Warning / Rose) -->
             <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-white/10 p-5 shadow-sm flex items-center justify-between">
                 <div>
@@ -35,16 +35,16 @@
                         <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
                         <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Hutang Belum Lunas</p>
                     </div>
-                    <h3 class="text-2xl font-black text-rose-600 dark:text-rose-400 mt-1.5">
+                    <h3 class="summary-value text-2xl font-black text-rose-600 dark:text-rose-400 mt-1.5">
                         {{ number_format($totBelum, 0, ',', '.') }} <span class="text-xs font-bold text-slate-500 dark:text-slate-400">Liter</span>
                     </h3>
-                    <div class="flex items-center gap-2 mt-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                    <div class="summary-breakdown flex items-center gap-2 mt-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                         <span>Pertamax: <b class="text-rose-600 dark:text-rose-400">{{ number_format($totalPertamaxBelum, 0) }}L</b></span>
                         <span>•</span>
                         <span>Dex: <b class="text-rose-600 dark:text-rose-400">{{ number_format($totalDexBelum, 0) }}L</b></span>
                     </div>
                 </div>
-                <div class="w-12 h-12 rounded-xl bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center border border-rose-100 dark:border-rose-500/20 shrink-0">
+                <div class="summary-icon w-12 h-12 rounded-xl bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center border border-rose-100 dark:border-rose-500/20 shrink-0">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
@@ -58,16 +58,16 @@
                         <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                         <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Hutang Sudah Lunas</p>
                     </div>
-                    <h3 class="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1.5">
+                    <h3 class="summary-value text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1.5">
                         {{ number_format($totSudah, 0, ',', '.') }} <span class="text-xs font-bold text-slate-500 dark:text-slate-400">Liter</span>
                     </h3>
-                    <div class="flex items-center gap-2 mt-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                    <div class="summary-breakdown flex items-center gap-2 mt-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                         <span>Pertamax: <b class="text-emerald-600 dark:text-emerald-400">{{ number_format($totalPertamaxSudah, 0) }}L</b></span>
                         <span>•</span>
                         <span>Dex: <b class="text-emerald-600 dark:text-emerald-400">{{ number_format($totalDexSudah, 0) }}L</b></span>
                     </div>
                 </div>
-                <div class="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-100 dark:border-emerald-500/20 shrink-0">
+                <div class="summary-icon w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-100 dark:border-emerald-500/20 shrink-0">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
@@ -81,14 +81,14 @@
                         <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
                         <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Volume Bon</p>
                     </div>
-                    <h3 class="text-2xl font-black text-indigo-600 dark:text-indigo-400 mt-1.5">
+                    <h3 class="summary-value text-2xl font-black text-indigo-600 dark:text-indigo-400 mt-1.5">
                         {{ number_format($totSemua, 0, ',', '.') }} <span class="text-xs font-bold text-slate-500 dark:text-slate-400">Liter</span>
                     </h3>
                     <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-medium">
                         Total {{ $hutangs->total() }} data bon tercatat
                     </p>
                 </div>
-                <div class="w-12 h-12 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-100 dark:border-indigo-500/20 shrink-0">
+                <div class="summary-icon w-12 h-12 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-100 dark:border-indigo-500/20 shrink-0">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                     </svg>

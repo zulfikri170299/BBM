@@ -1,11 +1,11 @@
 <x-app-layout>
 <div class="max-w-full mx-auto px-4 sm:px-6 lg:px-8 py-8" x-data="{ showPrintModal: false, printBaseUrl: '{{ route('admin.rendis.print-pdf', $rendisBbm->id) }}', printRendisTitle: '{{ $rendisBbm->triwulan }} {{ $rendisBbm->tahun }}' }">
-    <div class="mb-6 flex items-center justify-between">
+    <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Detail Rendis BBM - {{ $rendisBbm->triwulan }} {{ $rendisBbm->tahun }}</h2>
             <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Tampilan rekapitulasi data rencana pendistribusian BBM</p>
         </div>
-        <div class="flex space-x-3">
+        <div class="flex flex-wrap gap-3">
             <button type="button" @click="showPrintModal = true" class="inline-flex items-center px-4 py-2 bg-rose-600 hover:bg-rose-700 border border-transparent rounded-lg font-semibold text-xs text-white uppercase tracking-widest active:bg-rose-800 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2 transition ease-in-out duration-150 shadow-sm cursor-pointer">
                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
                 Cetak PDF
@@ -22,7 +22,7 @@
         </div>
     @endif
 
-    <div class="bg-white dark:bg-gray-800 shadow-sm rounded-xl border border-gray-200 dark:border-gray-700 p-8 overflow-x-auto">
+    <div class="bg-white dark:bg-gray-800 shadow-sm rounded-xl border border-gray-200 dark:border-gray-700 p-3 sm:p-8 overflow-x-auto" tabindex="0" role="region" aria-label="Tabel rencana pendistribusian BBM">
         <div class="min-w-[1200px]">
             <div class="text-center mb-6">
                 <h1 class="text-lg font-bold uppercase text-gray-900 dark:text-white">Rencana Pendistribusian BBM Rutin {{ $rendisBbm->triwulan }} Tahun {{ $rendisBbm->tahun }}</h1>

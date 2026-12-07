@@ -1,4 +1,4 @@
-<x-guest-layout maxWidth="max-w-5xl">
+<x-guest-layout maxWidth="max-w-5xl" :edge-to-edge-on-mobile="true">
     <div x-data="{ 
             showLoginModal: {{ $errors->any() || session('error') ? 'true' : 'false' }}, 
             activeMenuTarget: '{{ old('redirect_to', request('redirect_to', '')) }}',
@@ -27,12 +27,9 @@
                 }
 
                 // Fokus ke input email setelah modal terbuka
-                setTimeout(() => {
-                    const emailInput = document.getElementById('login_modal_email');
-                    if (emailInput) {
-                        emailInput.focus();
-                    }
-                }, 100);
+                if (window.matchMedia('(min-width: 768px) and (pointer: fine)').matches) {
+                    $nextTick(() => document.getElementById('login_modal_email')?.focus());
+                }
             },
             prepareSubmit() {
                 const target = this.activeMenuTarget;
@@ -169,8 +166,7 @@
         <!-- ========================================================
              1. MOBILE VIEW (Full Hero Background & Dark Glass Fast Menu)
              ======================================================== -->
-        <div class="md:hidden h-[100dvh] max-h-[100dvh] flex flex-col justify-between bg-slate-950 text-white relative overflow-hidden select-none"
-             style="height: 100dvh; max-height: 100dvh; overflow: hidden;">
+        <div class="md:hidden min-h-[var(--bbm-viewport-height)] flex flex-col bg-slate-950 text-white relative overflow-hidden">
             
             @php
                 $customHero = !empty($mobileHeroImage) ? $mobileHeroImage : \App\Models\Setting::where('key', 'mobile_hero_image')->value('value');
@@ -203,7 +199,7 @@
             </div>
 
             <!-- Top Header Mobile -->
-            <div class="relative z-10 px-5 pt-3 pb-1 shrink-0 flex items-center justify-between">
+            <div class="relative z-10 px-3 sm:px-5 pt-3 pb-1 shrink-0 flex flex-wrap items-center justify-between gap-2">
                 <!-- ID / Country Badge -->
                 <div class="inline-flex items-center gap-1.5 bg-black/40 backdrop-blur-md px-3 py-1 rounded-full border border-white/20 text-xs font-black text-white shadow-sm">
                     <span class="w-3.5 h-3.5 rounded-full overflow-hidden flex flex-col shadow-inner shrink-0 border border-white/40">
@@ -234,21 +230,21 @@
             </div>
 
             <!-- Slogan Title (Dapat Diubah oleh Super Admin di Pengaturan Sistem) -->
-            <div class="relative z-10 px-6 pt-16 sm:pt-20 pb-2 shrink-0 text-center">
-                <h1 class="text-[19px] sm:text-2xl font-black text-white leading-tight tracking-tight drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)] max-w-xs mx-auto">
+            <div class="relative z-10 px-4 pt-[clamp(1rem,calc(var(--bbm-viewport-height)*0.06),4rem)] pb-2 shrink-0 text-center">
+                <h1 class="text-xl sm:text-2xl font-black text-white leading-tight tracking-tight drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)] max-w-xs mx-auto">
                     {{ $mobileHeroSlogan }}
                 </h1>
             </div>
 
             <!-- Middle Container: Media Lingkaran (Circle) Sesuai Contoh Gambar -->
-            <div class="relative z-10 flex-1 min-h-0 flex items-end justify-center w-full px-4 overflow-visible">
+            <div class="relative z-10 flex-1 flex items-end justify-center w-full px-4 pt-3 overflow-visible">
                 <!-- Wrapper Lingkaran dengan Ambient Diffuse Glow di Belakang -->
                 <div class="relative flex items-center justify-center -mb-8 sm:-mb-9">
                     <!-- Soft Outer Halo / Ambient Aura yang Menyatu ke Background -->
                     <div class="absolute -inset-3 sm:-inset-4 rounded-full bg-gradient-to-tr from-blue-600/35 via-sky-500/25 to-indigo-500/30 blur-xl pointer-events-none"></div>
 
                     <!-- Lingkaran Bulat Utama dengan Border Lembut Halus & Shadow Terintegrasi -->
-                    <div class="relative w-[75vw] h-[75vw] max-w-[295px] max-h-[295px] sm:max-w-[315px] sm:max-h-[315px] aspect-square rounded-full overflow-hidden flex items-center justify-center bg-slate-900/80 backdrop-blur-md group"
+                    <div class="relative w-[min(75vw,calc(var(--bbm-viewport-height)*0.4),295px)] min-w-[9rem] aspect-square rounded-full overflow-hidden flex items-center justify-center bg-slate-900/80 backdrop-blur-md group"
                          style="box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 0 25px rgba(56, 189, 248, 0.22), 0 20px 45px rgba(0, 0, 0, 0.85);">
                         
                         @if(!empty($customHero) && file_exists(public_path($customHero)))
@@ -277,7 +273,7 @@
             <!-- ========================================================
                  BOTTOM FAST MENU CONTAINER (Dark Glassmorphism Modern Card)
                  ======================================================== -->
-            <div class="mobile-glass-card relative z-20 shrink-0 rounded-t-[2rem] pt-3 pb-4 px-4 sm:px-5 slide-up-anim">
+            <div class="mobile-glass-card relative z-20 shrink-0 rounded-t-[2rem] pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] px-3 sm:px-5 slide-up-anim">
                 
                 <!-- Header Label Modern -->
                 <div class="flex items-center justify-between mb-3">
@@ -292,7 +288,7 @@
                 </div>
 
                 <!-- 5 Fast Menu Icons - Dark Glass Style -->
-                <div class="grid grid-cols-5 gap-2 mb-3">
+                <div class="grid grid-cols-5 gap-1 mb-3">
                     <!-- 1. KENDARAAN -->
                     <button type="button" @click="openMenu('kendaraan', 'Menu Kendaraan Dinas')"
                             class="flex flex-col items-center gap-1.5 fast-icon-desktop">
@@ -746,9 +742,9 @@
         <!-- ========================================================
              3. UNIVERSAL LOGIN MODAL (Mobile: Slide-Up Bottom Sheet | Desktop: Centered Dialog Popup)
              ======================================================== -->
-        <div x-show="showLoginModal" 
+        <div x-show="showLoginModal" @keydown.escape.window="showLoginModal = false"
              x-cloak
-             class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
+             class="fixed inset-x-0 top-0 bottom-[var(--keyboard-inset,0px)] z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
              x-transition:enter="transition ease-out duration-300"
              x-transition:enter-start="opacity-0"
              x-transition:enter-end="opacity-100"
@@ -760,7 +756,7 @@
             <div class="fixed inset-0 bg-slate-950/75 backdrop-blur-[6px]" @click="showLoginModal = false"></div>
 
             <!-- Modal Content Card - Ultra Premium -->
-            <div class="relative z-10 w-full max-w-md rounded-t-[2rem] sm:rounded-[1.75rem] p-6 sm:p-7 shadow-[0_30px_80px_rgba(0,0,0,0.5)] max-h-[90vh] overflow-y-auto text-slate-800 border border-white/20 backdrop-blur-sm"
+            <div role="dialog" aria-modal="true" aria-label="Masuk akun SIM BBM" class="relative z-10 w-full max-w-md rounded-t-[2rem] sm:rounded-[1.75rem] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-7 shadow-[0_30px_80px_rgba(0,0,0,0.5)] max-h-[calc(var(--visual-height,var(--bbm-viewport-height))*0.9)] overflow-y-auto overscroll-contain text-slate-800 border border-white/20 backdrop-blur-sm"
                  style="background: rgba(255,255,255,0.97);"
                  x-transition:enter="transition ease-out duration-350 transform"
                  x-transition:enter-start="translate-y-full sm:translate-y-6 sm:scale-90 opacity-0"
@@ -818,8 +814,8 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
                                 </svg>
                             </div>
-                            <input id="login_modal_email" type="text" name="email" value="{{ old('email') }}" required autofocus
-                                class="neon-input w-full pl-12 pr-4 py-3 bg-slate-50/80 border-2 border-slate-200 rounded-2xl text-slate-900 text-sm outline-none focus:border-blue-400 focus:bg-white transition-all duration-200 placeholder-slate-400 font-medium"
+                            <input id="login_modal_email" type="text" name="email" value="{{ old('email') }}" required
+                                class="neon-input w-full pl-12 pr-4 py-3 bg-slate-50/80 border-2 border-slate-200 rounded-2xl text-slate-900 text-base md:text-sm outline-none focus:border-blue-400 focus:bg-white transition-all duration-200 placeholder-slate-400 font-medium"
                                 placeholder="Masukkan NRP atau Email">
                         </div>
                         @error('email')
@@ -849,7 +845,7 @@
                                 </svg>
                             </div>
                             <input id="login_modal_password" :type="showPass ? 'text' : 'password'" type="password" name="password" required
-                                class="neon-input w-full pl-12 pr-12 py-3 bg-slate-50/80 border-2 border-slate-200 rounded-2xl text-slate-900 text-sm outline-none focus:border-blue-400 focus:bg-white transition-all duration-200 placeholder-slate-400 font-medium"
+                                class="neon-input w-full pl-12 pr-12 py-3 bg-slate-50/80 border-2 border-slate-200 rounded-2xl text-slate-900 text-base md:text-sm outline-none focus:border-blue-400 focus:bg-white transition-all duration-200 placeholder-slate-400 font-medium"
                                 placeholder="••••••••">
                             <button type="button" 
                                     @click="showPass = !showPass"

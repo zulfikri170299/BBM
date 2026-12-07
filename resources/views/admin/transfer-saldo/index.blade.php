@@ -1,22 +1,22 @@
 <x-app-layout>
-    <div class="p-4 lg:p-6 space-y-5 sm:space-y-6">
+    <div class="p-2.5 sm:p-4 lg:p-6 space-y-3 sm:space-y-6">
 
         {{-- Top Header Section --}}
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 p-5 rounded-2xl sm:rounded-3xl shadow-sm">
-            <div class="flex items-center gap-3 sm:gap-4">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-cyan-500 text-white flex items-center justify-center shadow-lg shadow-indigo-500/25 shrink-0">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 p-3 sm:p-5 rounded-2xl sm:rounded-3xl shadow-sm">
+            <div class="flex min-w-0 items-start sm:items-center gap-2.5 sm:gap-4">
+                <div class="w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-cyan-500 text-white flex items-center justify-center shadow-lg shadow-indigo-500/25 shrink-0">
+                    <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
                     </svg>
                 </div>
-                <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="text-xl sm:text-2xl font-black text-slate-800 dark:text-white tracking-tight">Transfer Saldo BBM</h1>
-                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-500/20">
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="text-xl sm:text-2xl font-bold text-slate-800 dark:text-white tracking-tight">Transfer Saldo BBM</h1>
+                        <span class="hidden md:inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-500/20">
                             Unit Transfer
                         </span>
                     </div>
-                    <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5">
+                    <p class="text-xs leading-relaxed sm:font-semibold text-slate-500 dark:text-slate-400 mt-0.5">
                         Alokasi dan perpindahan kuota BBM antar armada dinas, stok pusat, dan personel
                     </p>
                 </div>
@@ -24,7 +24,7 @@
 
             <div class="flex items-center gap-2 shrink-0">
                 <a href="{{ route('admin.laporan-transfer-saldo.index') }}" 
-                   class="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold transition-all border border-slate-200 dark:border-white/10 active:scale-95 shadow-sm">
+                   class="inline-flex min-h-11 items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-semibold sm:font-bold transition-all border border-slate-200 dark:border-white/10 active:scale-95 shadow-sm">
                     <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
@@ -38,7 +38,7 @@
             $stokPertamax = $adminStocks->where('jenis_bbm', 'Pertamax')->first()->saldo ?? 0;
             $stokDex = $adminStocks->where('jenis_bbm', 'Pertamina Dex')->first()->saldo ?? 0;
         @endphp
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4 compact-summary-grid">
             {{-- Card 1: Stok Pusat Pertamax --}}
             <div class="relative overflow-hidden bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-900 text-white rounded-2xl p-4 sm:p-5 shadow-lg shadow-blue-500/15 border border-blue-400/20 group hover:shadow-xl transition-all duration-300">
                 <div class="absolute -right-4 -bottom-4 w-28 h-28 bg-white/5 rounded-full blur-2xl group-hover:scale-125 transition-transform duration-500"></div>
@@ -50,11 +50,11 @@
                         </span>
                         <h4 class="text-xs font-bold text-blue-100/80 mt-1">Pertamax</h4>
                         <div class="flex items-baseline gap-1 mt-1.5">
-                            <span class="text-2xl sm:text-3xl font-black tracking-tight">{{ number_format($stokPertamax, 0, ',', '.') }}</span>
+                            <span class="summary-value text-2xl sm:text-3xl font-black tracking-tight">{{ number_format($stokPertamax, 0, ',', '.') }}</span>
                             <span class="text-xs font-bold text-blue-200">Liter</span>
                         </div>
                     </div>
-                    <div class="w-12 h-12 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0 shadow-inner">
+                    <div class="summary-icon w-12 h-12 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0 shadow-inner">
                         <svg class="w-6 h-6 text-blue-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
                         </svg>
@@ -73,11 +73,11 @@
                         </span>
                         <h4 class="text-xs font-bold text-emerald-100/80 mt-1">Pertamina Dex</h4>
                         <div class="flex items-baseline gap-1 mt-1.5">
-                            <span class="text-2xl sm:text-3xl font-black tracking-tight">{{ number_format($stokDex, 0, ',', '.') }}</span>
+                            <span class="summary-value text-2xl sm:text-3xl font-black tracking-tight">{{ number_format($stokDex, 0, ',', '.') }}</span>
                             <span class="text-xs font-bold text-emerald-200">Liter</span>
                         </div>
                     </div>
-                    <div class="w-12 h-12 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0 shadow-inner">
+                    <div class="summary-icon w-12 h-12 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0 shadow-inner">
                         <svg class="w-6 h-6 text-emerald-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
                         </svg>
@@ -96,11 +96,11 @@
                         </span>
                         <h4 class="text-xs font-bold text-purple-100/80 mt-1">Total Riwayat Transfer</h4>
                         <div class="flex items-baseline gap-1 mt-1.5">
-                            <span class="text-2xl sm:text-3xl font-black tracking-tight">{{ number_format($riwayat->total(), 0, ',', '.') }}</span>
+                            <span class="summary-value text-2xl sm:text-3xl font-black tracking-tight">{{ number_format($riwayat->total(), 0, ',', '.') }}</span>
                             <span class="text-xs font-bold text-purple-200">Log Tercatat</span>
                         </div>
                     </div>
-                    <div class="w-12 h-12 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0 shadow-inner">
+                    <div class="summary-icon w-12 h-12 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0 shadow-inner">
                         <svg class="w-6 h-6 text-purple-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                         </svg>

@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +20,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Vite::useScriptTagAttributes(['data-turbo-track' => 'reload'])
+            ->useStyleTagAttributes(['data-turbo-track' => 'reload']);
+
         // Paksa timezone WITA agar semua fungsi PHP (date, time, now, today, Carbon)
         // selalu menggunakan waktu WITA, bahkan jika config cache masih UTC
         date_default_timezone_set('Asia/Makassar');

@@ -1,10 +1,10 @@
 <x-app-layout>
     <div class="p-3 sm:p-6 lg:p-8 space-y-6">
         <!-- Page Title & Header -->
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-white/10 shadow-sm">
-            <div class="flex items-center gap-3.5 min-w-0">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-500/20 to-amber-600/10 text-amber-500 border border-amber-500/30 flex items-center justify-center shrink-0 shadow-sm">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 sm:gap-4 bg-white dark:bg-slate-900 p-3 sm:p-6 rounded-2xl border border-slate-200 dark:border-white/10 shadow-sm">
+            <div class="flex w-full min-w-0 items-start sm:items-center gap-2.5 sm:gap-3.5 md:w-auto">
+                <div class="w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-tr from-amber-500/20 to-amber-600/10 text-amber-500 border border-amber-500/30 flex items-center justify-center shrink-0 shadow-sm">
+                    <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
@@ -24,14 +24,14 @@
                             </span>
                         @endif
                     </div>
-                    <p class="mt-0.5 text-xs sm:text-sm text-slate-500 dark:text-slate-400 truncate sm:whitespace-normal">
+                    <p class="mt-0.5 text-xs sm:text-sm leading-relaxed text-slate-500 dark:text-slate-400">
                         Laporan dan rekapitulasi penilaian kepuasan mutu distribusi BBM dari seluruh Satker & Personel.
                     </p>
                 </div>
             </div>
 
-            <!-- Actions: Filter Bulan & Cetak Laporan (Selalu sejajar horizontal di samping) -->
-            <div class="flex items-center gap-2 shrink-0 flex-nowrap self-start md:self-auto">
+            <!-- Actions: Filter Bulan & Cetak Laporan -->
+            <div class="flex max-w-full flex-wrap items-center gap-2 self-start md:self-auto">
                 <!-- Custom Dropdown Filter Bulan (Alpine.js) -->
                 @php
                     $activeBulanLabel = ($bulan && isset($daftarBulan[(int)$bulan])) 

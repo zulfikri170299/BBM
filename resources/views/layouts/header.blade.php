@@ -1,7 +1,7 @@
-<header class="flex h-16 shrink-0 items-center justify-between gap-x-4 border-b border-slate-200 dark:border-white/5 bg-white dark:bg-slate-900 px-4 shadow-sm sm:gap-x-6 sm:px-6 lg:px-8 sticky top-0 z-20 transition-colors duration-300">
-    <div class="flex items-center gap-3">
+<header class="flex h-16 shrink-0 items-center justify-between gap-x-1 border-b border-slate-200 dark:border-white/5 bg-white dark:bg-slate-900 px-2 shadow-sm sm:gap-x-6 sm:px-6 lg:px-8 sticky top-0 z-20 transition-colors duration-300">
+    <div class="flex min-w-0 items-center gap-1 sm:gap-3">
         {{-- Hamburger Button (Mobile) --}}
-        <button type="button" class="-m-2.5 p-2.5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:text-white transition-colors lg:hidden" @click="sidebarOpen = true">
+        <button id="mobile-sidebar-trigger" type="button" class="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors lg:hidden" aria-controls="mobile-sidebar" :aria-expanded="sidebarOpen" @click="sidebarOpen = true">
             <span class="sr-only">Buka sidebar</span>
             <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
@@ -24,9 +24,9 @@
         </div>
     </div>
 
-    <div class="flex items-center gap-x-2 sm:gap-x-4 lg:gap-x-6 shrink-0">
+    <div class="flex items-center sm:gap-x-4 lg:gap-x-6 shrink-0">
         <!-- Theme Toggle -->
-        <button type="button" @click="isDarkMode = !isDarkMode" class="-m-2.5 p-2.5 text-slate-500 dark:text-slate-400 hover:text-slate-500 dark:hover:text-white dark:text-white transition-colors relative focus:outline-none flex items-center justify-center">
+        <button type="button" @click="isDarkMode = !isDarkMode" class="h-11 w-11 sm:w-auto sm:-m-2.5 sm:p-2.5 text-slate-500 dark:text-slate-400 hover:text-slate-500 dark:hover:text-white transition-colors relative flex items-center justify-center rounded-lg">
             <span class="sr-only">Toggle Dark Mode</span>
             <!-- Sun icon for light mode -->
             <svg x-show="!isDarkMode" class="h-6 w-6 text-amber-500" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
@@ -74,7 +74,7 @@
                 });
             }
         }" class="relative">
-            <button @click="notificationsOpen = !notificationsOpen" type="button" class="-m-2.5 p-2.5 text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-white dark:text-white transition-colors relative focus:outline-none">
+            <button @click="notificationsOpen = !notificationsOpen" :aria-expanded="notificationsOpen" type="button" class="grid h-11 w-11 place-items-center sm:w-auto sm:-m-2.5 sm:p-2.5 text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-white transition-colors relative rounded-lg">
                 <span class="sr-only">View notifications</span>
                 <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
@@ -88,7 +88,7 @@
             <div x-show="notificationsOpen" @click.away="notificationsOpen = false"
                 x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95"
                 x-transition:enter-end="opacity-100 scale-100"
-                class="fixed left-4 right-4 top-16 sm:absolute sm:top-auto sm:left-auto sm:right-0 sm:mt-2 sm:w-80 max-w-sm mx-auto sm:mx-0 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-2xl shadow-2xl z-[100] ring-1 ring-black ring-opacity-5 overflow-hidden transition-colors duration-300"
+                class="fixed left-2 right-2 top-16 sm:absolute sm:top-auto sm:left-auto sm:right-0 sm:mt-2 sm:w-80 max-w-sm mr-0 ml-auto max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-2xl shadow-2xl z-[100] ring-1 ring-black ring-opacity-5 transition-colors duration-300"
                 style="display: none;">
 
                 <div class="p-4 border-b border-slate-100 dark:border-white/5 flex justify-between items-center bg-slate-50 dark:bg-slate-800/50 transition-colors">
@@ -156,8 +156,8 @@
 
         <!-- Year Filter -->
         <div x-data="{ yearOpen: false }" class="relative">
-            <button @click="yearOpen = !yearOpen" type="button" class="-m-2.5 p-2.5 mx-2 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors relative flex items-center gap-1 focus:outline-none rounded-xl" title="Filter Data Berdasarkan Tahun">
-                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <button @click="yearOpen = !yearOpen" :aria-expanded="yearOpen" type="button" class="h-11 px-1.5 sm:px-2.5 sm:mx-2 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors relative flex items-center gap-1 rounded-xl" aria-label="Filter data berdasarkan tahun {{ session('filter_tahun', date('Y')) }}">
+                <svg class="hidden sm:block h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5m-9-6h.008v.008H12v-.008zM12 15h.008v.008H12V15zm0 2.25h.008v.008H12v-.008zM9.75 15h.008v.008H9.75V15zm0 2.25h.008v.008H9.75v-.008zM7.5 15h.008v.008H7.5V15zm0 2.25h.008v.008H7.5v-.008zm6.75-4.5h.008v.008h-.008v-.008zm0 2.25h.008v.008h-.008V15zm0 2.25h.008v.008h-.008v-.008zm2.25-4.5h.008v.008H16.5v-.008zm0 2.25h.008v.008H16.5V15z" />
                 </svg>
                 <span class="text-sm font-bold">{{ session('filter_tahun', date('Y')) }}</span>
@@ -171,7 +171,7 @@
                 x-transition:enter="transition ease-out duration-100" x-transition:enter-start="transform opacity-0 scale-95"
                 x-transition:enter-end="transform opacity-100 scale-100" x-transition:leave="transition ease-in duration-75"
                 x-transition:leave-start="transform opacity-100 scale-100" x-transition:leave-end="transform opacity-0 scale-95"
-                class="absolute right-0 z-10 mt-2.5 w-32 origin-top-right rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 py-2 shadow-2xl ring-1 ring-black/5 focus:outline-none max-h-60 overflow-y-auto custom-scrollbar overscroll-contain" style="display: none;">
+                class="absolute right-0 z-10 mt-2.5 w-32 origin-top-right rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 py-2 shadow-2xl ring-1 ring-black/5 focus:outline-none max-h-[min(15rem,calc(100dvh-4.5rem))] overflow-y-auto custom-scrollbar overscroll-contain" style="display: none;">
                 
                 <div class="px-4 py-2 border-b border-slate-100 dark:border-white/5 bg-slate-50 dark:bg-slate-800/50">
                     <span class="text-xs font-bold text-slate-500 dark:text-slate-400">Pilih Tahun</span>
@@ -203,7 +203,7 @@
 
         <!-- Profile dropdown -->
         <div x-data="{ open: false }" class="relative">
-            <button @click="open = !open" type="button" class="-m-1.5 flex items-center p-1.5 focus:outline-none shrink-0" id="user-menu-button" aria-expanded="false" aria-haspopup="true">
+            <button @click="open = !open" type="button" class="flex h-11 min-w-[44px] items-center justify-center rounded-lg p-1.5 shrink-0 sm:-m-1.5" id="user-menu-button" :aria-expanded="open" aria-haspopup="true">
                 <span class="sr-only">Buka user menu</span>
                 @if(Auth::user()->has_profile_photo)
                     <img class="h-8 w-8 sm:h-9 sm:w-9 shrink-0 rounded-full bg-slate-50 dark:bg-slate-800 ring-2 ring-brand-primary/50 object-cover shadow-[0_0_10px_rgba(0,98,255,0.3)]"

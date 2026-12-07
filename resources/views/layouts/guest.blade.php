@@ -1,14 +1,20 @@
-@props(['maxWidth' => 'max-w-[440px]'])
+@props(['maxWidth' => 'max-w-[440px]', 'edgeToEdgeOnMobile' => false])
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="turbo-visit-control" content="reload">
 
     <title>{{ config('app.name', 'SPBP Rolog Polda NTB') }} - Login</title>
     <link rel="icon" href="{{ asset('rolog.png') }}">
+
+    <script>
+        document.documentElement.classList.toggle('dark', matchMedia('(prefers-color-scheme: dark)').matches);
+    </script>
+    @vite(['resources/css/layout.css', 'resources/js/guest.js'])
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,35 +22,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
         rel="stylesheet">
 
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.3/dist/cdn.min.js"></script>
-    <style>
-        [x-cloak] {
-            display: none !important;
-        }
-    </style>
-
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Outfit', 'sans-serif'],
-                    },
-                    animation: {
-                        'float': 'float 3s ease-in-out infinite',
-                    },
-                    keyframes: {
-                        float: {
-                            '0%, 100%': { transform: 'translateY(0)' },
-                            '50%': { transform: 'translateY(-10px)' },
-                        }
-                    }
-                },
-            },
-        }
-    </script>
-    <!-- Tailwind config moved to tailwind.config.js -->
     @php
         $bgSetting = \App\Models\Setting::where('key', 'login_background_image')->value('value');
         $bgUrl = (!empty($bgSetting) && file_exists(public_path($bgSetting))) ? asset($bgSetting) : asset('polda.jpg');
@@ -54,9 +31,6 @@
         $overlayAlpha1 = number_format(($bgOverlay * 0.72) / 100, 2);
         $overlayAlpha2 = number_format(min(1.0, ($bgOverlay * 1.4) / 100), 2);
     @endphp
-    <style>
-        /* body { font-family: 'Outfit', sans-serif; } - Handled by font-sans class */
-
     <style>
         /* Custom Scrollbar */
         ::-webkit-scrollbar {
@@ -74,7 +48,7 @@
     </style>
 </head>
 
-<body class="font-sans antialiased text-slate-800 dark:text-slate-200 bg-slate-950">
+<body class="bbm-screen font-outfit antialiased text-slate-800 dark:text-slate-200 bg-slate-950">
     <!-- Dedicated Desktop Background Layer: Identik 1:1 dengan Live Preview Admin Settings -->
     <div class="hidden md:block fixed inset-0 pointer-events-none -z-10 overflow-hidden">
         <img src="{{ $bgUrl }}" 
@@ -89,8 +63,8 @@
     </div>
 
     <!-- Mobile Background Container -->
-    <div class="min-h-[100dvh] flex flex-col items-center justify-center p-3 sm:p-4 relative z-10 md:bg-transparent bg-slate-900 overflow-y-auto">
-        <div class="w-full {{ $maxWidth }} relative z-20 flex-1 flex flex-col justify-center py-2 sm:py-4">
+    <div class="min-h-[var(--bbm-viewport-height)] flex flex-col items-center justify-center {{ $edgeToEdgeOnMobile ? 'md:p-4' : 'p-3 sm:p-4' }} relative z-10 md:bg-transparent bg-slate-900">
+        <div class="w-full {{ $maxWidth }} relative z-20 flex-1 flex flex-col justify-center {{ $edgeToEdgeOnMobile ? 'md:py-4' : 'py-2 sm:py-4' }}">
             {{ $slot }}
 
             <p class="hidden md:block text-center text-xs text-white/80 drop-shadow mt-4 mb-2 font-medium">

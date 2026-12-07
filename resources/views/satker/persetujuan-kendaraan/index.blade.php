@@ -21,7 +21,7 @@
                             </svg>
                         </div>
                         <div class="min-w-0">
-                            <h1 class="text-base sm:text-2xl font-black text-slate-800 dark:text-white whitespace-nowrap tracking-tight">Persetujuan Data Kendaraan</h1>
+                            <h1 class="text-base sm:text-2xl font-black text-slate-800 dark:text-white tracking-tight">Persetujuan Data Kendaraan</h1>
                             <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1 sm:line-clamp-none">Monitoring status pengajuan kendaraan (Tambah, Edit, Import) dari {{ auth()->user()->satker->nama_satker ?? 'Satker Anda' }}</p>
                         </div>
                     </div>
@@ -60,7 +60,7 @@
 
             <!-- Tab Status Navigation -->
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-white/10 pb-3">
-                <div class="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-800/60 rounded-xl overflow-x-auto text-xs">
+                <div class="grid w-full grid-cols-2 gap-1.5 p-1 sm:flex sm:w-auto sm:items-center bg-slate-100 dark:bg-slate-800/60 rounded-xl max-sm:[&>a]:min-h-10 max-sm:[&>a]:flex max-sm:[&>a]:items-center max-sm:[&>a]:px-2 max-sm:[&>a]:whitespace-normal">
                     <a href="{{ route('satker.persetujuan-kendaraan.index', array_merge(request()->except(['page']), ['status' => 'pending'])) }}"
                         class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap {{ $status === 'pending' ? 'bg-white dark:bg-slate-900 text-amber-600 dark:text-amber-400 shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white' }}">
                         <span>Menunggu Persetujuan</span>

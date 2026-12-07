@@ -349,7 +349,7 @@
                 </span>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+            <div class="compact-summary-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
                 @forelse($hutangPerBbm as $jenis => $total)
                     @php
                         $isPertamax = stripos($jenis, 'pertamax') !== false;
@@ -359,7 +359,7 @@
                     @endphp
                     <div class="relative overflow-hidden rounded-xl sm:rounded-2xl {{ $gradientTheme }} p-3.5 sm:p-4 shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300 group flex items-center justify-between border">
                         <div class="flex items-center gap-3">
-                            <div class="w-9 h-9 rounded-xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-inner">
+                            <div class="summary-icon w-9 h-9 rounded-xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-inner">
                                 <svg class="w-4.5 h-4.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -370,7 +370,7 @@
                                     {{ $jenis }}
                                 </span>
                                 <div class="flex items-baseline gap-1 mt-1">
-                                    <span class="text-xl sm:text-2xl font-black text-white tabular-nums">
+                                    <span class="summary-value text-xl sm:text-2xl font-black text-white tabular-nums">
                                         {{ rtrim(rtrim(number_format($total, 2, ',', '.'), '0'), ',') }}
                                     </span>
                                     <span class="text-xs font-bold text-white/80">Liter</span>

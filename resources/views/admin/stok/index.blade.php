@@ -33,7 +33,7 @@
         </div>
 
         <!-- Master Stock Cards (Compact, Sleek & Streamlined) -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 compact-summary-grid">
             @foreach(['Pertamax', 'Pertamina Dex'] as $bbmName)
                 @php
                     $stockItem = $stocks->firstWhere('jenis_bbm', $bbmName);
@@ -55,7 +55,7 @@
                                     Saldo Induk {{ $bbmName }}
                                 </h3>
                             </div>
-                            <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center shrink-0 shadow-inner">
+                            <div class="summary-icon w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center shrink-0 shadow-inner">
                                 @if($isDex)
                                     <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
@@ -71,14 +71,14 @@
                         <!-- Bottom Row: Big Saldo Value & Mini Mutasi Stats -->
                         <div class="flex flex-wrap sm:flex-nowrap items-end justify-between gap-2 pt-1 border-t border-white/15">
                             <div class="flex items-baseline gap-1.5">
-                                <span class="text-2xl sm:text-3xl font-black text-white tabular-nums tracking-tight">
+                                <span class="summary-value text-2xl sm:text-3xl font-black text-white tabular-nums tracking-tight">
                                     {{ number_format($saldo, 0, ',', '.') }}
                                 </span>
                                 <span class="text-xs font-bold text-white/80">Liter</span>
                             </div>
 
                             <!-- Mini Mutasi Indicators -->
-                            <div class="flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold">
+                            <div class="summary-breakdown flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold">
                                 <div class="px-2 py-1 rounded-lg bg-black/25 backdrop-blur-sm border border-white/10 flex items-center gap-1" title="Total BBM Masuk">
                                     <span class="text-[9px] uppercase tracking-wider text-emerald-300/80 font-black">Msk</span>
                                     <span class="text-emerald-300 font-black tabular-nums">+{{ number_format($masuk, 0, ',', '.') }} L</span>

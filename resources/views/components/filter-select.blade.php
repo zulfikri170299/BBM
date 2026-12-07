@@ -44,12 +44,12 @@
     }
 @endphp
 
-<div class="relative w-full" :class="{ 'z-50': open }" x-data="{
+<div class="relative min-w-0 w-full" :class="{ 'z-50': open }" x-data="{
     open: false,
     search: '',
-    selectedVal: '{{ $currentVal }}',
-    selectedLabel: '{{ addslashes($selectedLabel) }}',
-    options: {{ json_encode($normalizedOptions) }},
+    selectedVal: @js($currentVal),
+    selectedLabel: @js($selectedLabel),
+    options: @js($normalizedOptions),
     get filteredOptions() {
         if (!this.search) return this.options;
         const q = this.search.toLowerCase().trim();
@@ -67,12 +67,12 @@
             }
         });
     }
-}" @click.outside="open = false">
+}" @click.outside="open = false" @keydown.escape.stop="if (open) { open = false; $refs.trigger.focus(); }">
     <!-- Hidden input to submit with the form -->
     <input type="hidden" name="{{ $name }}" :value="selectedVal">
 
     <!-- Trigger Button -->
-    <button type="button" @click="open = !open; $nextTick(() => { if(open && $refs.searchInput && window.innerWidth >= 768) $refs.searchInput.focus() })"
+    <button type="button" x-ref="trigger" :aria-expanded="open" @click="open = !open; $nextTick(() => { if(open && $refs.searchInput && window.innerWidth >= 768) $refs.searchInput.focus() })"
         class="w-full h-11 px-3 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-white/10 rounded-xl text-xs font-medium text-left flex items-center justify-between transition-all hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
         :class="{ 'ring-2 ring-blue-500 border-transparent': open, 'border-blue-500/50 text-blue-600 dark:text-blue-400': selectedVal !== '' }">
         <div class="flex items-center gap-2 truncate pr-2">
@@ -105,7 +105,7 @@
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
             <template x-if="selectedVal !== ''">
-                <span @click.stop="selectOption('', '{{ addslashes($placeholder) }}')" class="p-0.5 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400 hover:text-rose-500 transition-colors" title="Reset">
+                <span @click.stop="selectOption('', @js($placeholder))" class="p-1 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400 hover:text-rose-500 transition-colors" title="Reset">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </span>
             </template>
@@ -115,7 +115,7 @@
         </div>
     </button>
 
-    <!-- Dropdown Menu -->
+    <div x-show="open" x-cloak class="fixed inset-0 z-[59] bg-slate-950/50 md:hidden" @click="open = false"></div>
     <div x-show="open" x-cloak
         x-transition:enter="transition ease-out duration-150"
         x-transition:enter-start="opacity-0 scale-95 -translate-y-1"
@@ -123,8 +123,12 @@
         x-transition:leave="transition ease-in duration-100"
         x-transition:leave-start="opacity-100 scale-100 translate-y-0"
         x-transition:leave-end="opacity-0 scale-95 -translate-y-1"
-        class="absolute left-0 right-0 mt-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-2xl shadow-2xl z-[60] overflow-hidden flex flex-col max-h-80">
-        
+        class="filter-sheet fixed inset-x-3 mx-auto max-w-md md:absolute md:inset-x-0 md:mt-2 md:max-w-none bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-2xl shadow-2xl z-[60] overflow-hidden flex flex-col max-h-80">
+
+        <div class="flex shrink-0 items-center justify-between gap-2 border-b border-slate-200 px-3 dark:border-white/10 md:hidden">
+            <span class="min-w-0 break-words text-sm font-semibold" x-text="selectedLabel"></span>
+            <button type="button" class="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-xl text-slate-500 dark:text-slate-300" aria-label="Tutup filter" @click="open = false; $refs.trigger.focus()">×</button>
+        </div>
         @if($searchable)
         <!-- Search input inside dropdown -->
         <div class="p-2.5 border-b border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-slate-800/40 sticky top-0 z-10 shrink-0">
@@ -140,8 +144,8 @@
 
         <!-- Options List -->
         <div class="overflow-y-auto divide-y divide-slate-100 dark:divide-white/5 custom-scrollbar p-1 flex-1 min-h-0 overscroll-contain">
-            <button type="button" @click="selectOption('', '{{ addslashes($placeholder) }}')"
-                class="w-full text-left px-3 py-2 rounded-lg text-xs flex items-center justify-between transition-colors"
+            <button type="button" @click="selectOption('', @js($placeholder))"
+                class="w-full min-h-11 md:min-h-0 text-left px-3 py-2 rounded-lg text-xs flex items-center justify-between transition-colors"
                 :class="selectedVal === '' ? 'bg-blue-600/10 text-blue-600 dark:bg-blue-500/20 dark:text-white font-bold' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'">
                 <span class="flex items-center gap-2 truncate pr-2">
                     <span class="w-2 h-2 rounded-full" :class="selectedVal === '' ? 'bg-blue-500' : 'bg-slate-300 dark:bg-slate-600'"></span>
@@ -154,9 +158,9 @@
 
             <template x-for="opt in filteredOptions" :key="opt.value">
                 <button type="button" @click="selectOption(opt.value, opt.label)"
-                    class="w-full text-left px-3 py-2 rounded-lg text-xs flex items-center justify-between transition-colors"
+                    class="w-full min-h-11 md:min-h-0 text-left px-3 py-2 rounded-lg text-xs flex items-center justify-between transition-colors"
                     :class="selectedVal == opt.value ? 'bg-blue-600/10 text-blue-600 dark:bg-blue-500/20 dark:text-white font-bold' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'">
-                    <span class="truncate pr-2" x-text="opt.label"></span>
+                    <span class="min-w-0 break-words pr-2" x-text="opt.label"></span>
                     <template x-if="selectedVal == opt.value">
                         <svg class="w-4 h-4 text-blue-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                     </template>

@@ -9,7 +9,7 @@
                     </svg>
                 </div>
                 <div>
-                    <h1 class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Laporan Top Up</h1>
+                    <h1 class="text-lg sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Laporan Top Up</h1>
                     <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5">Riwayat dan rekapitulasi pengisian saldo BBM kendaraan dinas.</p>
                 </div>
             </div>
@@ -27,15 +27,15 @@
         </div>
 
         <!-- Summary KPI Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 compact-summary-grid">
             <!-- Total Transaksi -->
             <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-white/10 p-4 shadow-sm flex items-center justify-between">
                 <div>
                     <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Transaksi</p>
-                    <h3 class="text-xl font-black text-slate-900 dark:text-white mt-1">{{ number_format($riwayats->total(), 0, ',', '.') }}</h3>
+                    <h3 class="summary-value text-xl font-black text-slate-900 dark:text-white mt-1">{{ number_format($riwayats->total(), 0, ',', '.') }}</h3>
                     <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 font-medium">Catatan pengisian saldo</p>
                 </div>
-                <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-100 dark:border-indigo-500/20 shrink-0">
+                <div class="summary-icon w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-100 dark:border-indigo-500/20 shrink-0">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                     </svg>
@@ -46,12 +46,12 @@
             <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-white/10 p-4 shadow-sm flex items-center justify-between">
                 <div>
                     <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Top Up</p>
-                    <h3 class="text-xl font-black text-emerald-600 dark:text-emerald-400 mt-1">
+                    <h3 class="summary-value text-xl font-black text-emerald-600 dark:text-emerald-400 mt-1">
                         {{ number_format(abs($summary->sum()), 0, ',', '.') }} <span class="text-xs font-bold text-slate-500 dark:text-slate-400">Liter</span>
                     </h3>
                     <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 font-medium">Akumulasi volume BBM</p>
                 </div>
-                <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-100 dark:border-emerald-500/20 shrink-0">
+                <div class="summary-icon w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-100 dark:border-emerald-500/20 shrink-0">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
                     </svg>
@@ -68,12 +68,12 @@
                 <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-white/10 p-4 shadow-sm flex items-center justify-between">
                     <div>
                         <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{{ $jenis }}</p>
-                        <h3 class="text-xl font-black {{ $textColor }} mt-1">
+                        <h3 class="summary-value text-xl font-black {{ $textColor }} mt-1">
                             {{ number_format(abs($total), 0, ',', '.') }} <span class="text-xs font-bold text-slate-500 dark:text-slate-400">Liter</span>
                         </h3>
                         <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 font-medium">Berdasarkan data filter</p>
                     </div>
-                    <div class="w-10 h-10 rounded-xl {{ $badgeBg }} flex items-center justify-center border shrink-0">
+                    <div class="summary-icon w-10 h-10 rounded-xl {{ $badgeBg }} flex items-center justify-center border shrink-0">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                         </svg>

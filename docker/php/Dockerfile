@@ -1,22 +1,7 @@
 # ============================================================
-# STAGE 1: Build frontend assets (Node.js)
+# STAGE 1: PHP Application
 # ============================================================
-FROM node:20-alpine AS node-builder
-
-WORKDIR /app
-
-# Copy package files dulu untuk cache layer
-COPY package.json package-lock.json ./
-RUN npm ci
-
-# Copy seluruh source untuk build
-COPY . .
-RUN npm run build
-
-# ============================================================
-# STAGE 2: PHP Application
-# ============================================================
-FROM php:8.2-fpm
+FROM php:8.2-fpm AS php-base
 
 ARG HOST_UID=1000
 ARG HOST_GID=1000
@@ -79,11 +64,28 @@ COPY . .
 # Copy custom PHP configuration for upload limits
 COPY docker/php/custom.ini /usr/local/etc/php/conf.d/custom.ini
 
-# Copy hasil build frontend dari stage 1
-COPY --from=node-builder /app/public/build ./public/build
-
 # Install PHP dependencies (production only)
 RUN composer install --no-dev --optimize-autoloader --no-interaction
+
+# ============================================================
+# STAGE 2: Build frontend assets
+# ============================================================
+FROM node:20-alpine AS node-builder
+
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+# Tailwind also scans the framework's pagination templates.
+COPY --from=php-base /var/www/html/vendor/laravel/framework/src/Illuminate/Pagination/resources/views/ ./vendor/laravel/framework/src/Illuminate/Pagination/resources/views/
+RUN npm run build
+
+# ============================================================
+# STAGE 3: Application with frontend assets
+# ============================================================
+FROM php-base AS app
+
+COPY --from=node-builder /app/public/build ./public/build
 
 # Simpan seluruh folder public ke /public-init
 # (akan di-copy ke named volume saat entrypoint berjalan pertama kali)
