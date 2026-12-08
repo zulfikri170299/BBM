@@ -42,4 +42,10 @@ class RiwayatTransferSaldoPersonel extends Model
     {
         return $this->belongsTo(Personel::class);
     }
+
+    public function isTransferKePersonel(): bool
+    {
+        return $this->tujuan_kendaraan_id === null
+            && ($this->personel_id !== null || $this->kendaraan_id !== null);
+    }
 }

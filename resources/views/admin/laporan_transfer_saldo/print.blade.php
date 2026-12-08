@@ -93,8 +93,8 @@
                     @endphp
                     <td>{{ $r->kendaraan->no_polisi ?? ($nopolAsal ?: 'PUSAT') }}</td>
                     <td>
-                        @if($r->personel)
-                            {{ $r->personel->nama }} (PRS)
+                        @if($r->isTransferKePersonel())
+                            {{ $r->personel?->nama ?? 'Personel dihapus' }} (PRS)
                         @elseif($r->tujuanKendaraan)
                             {{ $r->tujuanKendaraan->no_polisi }} (KND)
                         @else

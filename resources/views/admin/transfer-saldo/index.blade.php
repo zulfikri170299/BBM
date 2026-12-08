@@ -468,7 +468,7 @@
 
                                     {{-- Tujuan --}}
                                     <td class="px-4 py-3.5 align-middle">
-                                        @if($item->personel_id)
+                                        @if($item->isTransferKePersonel())
                                             <div class="flex items-center gap-2">
                                                 <div class="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 flex items-center justify-center shrink-0">
                                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -476,8 +476,8 @@
                                                     </svg>
                                                 </div>
                                                 <div class="min-w-0">
-                                                    <p class="text-xs font-black text-slate-800 dark:text-slate-100 truncate" title="{{ $item->personel->nama ?? '-' }}">
-                                                        {{ $item->personel->nama ?? '-' }}
+                                                    <p class="text-xs font-black text-slate-800 dark:text-slate-100 truncate" title="{{ $item->personel?->nama ?? 'Personel dihapus' }}">
+                                                        {{ $item->personel?->nama ?? 'Personel dihapus' }}
                                                     </p>
                                                     <span class="inline-block px-1.5 py-0.2 rounded text-[9px] font-bold uppercase tracking-wider bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400">
                                                         PERSONEL

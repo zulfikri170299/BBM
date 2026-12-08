@@ -126,7 +126,7 @@
                                             }
                                         }
                                     @endphp
-                                    @if($r->personel_id && !$r->tujuan_kendaraan_id)
+                                    @if($r->isTransferKePersonel())
                                         <span class="px-2 py-1 bg-blue-500/20 text-blue-600 dark:text-blue-400 text-[10px] uppercase font-bold rounded-full">KE PERSONEL</span>
                                     @elseif($nopolAsal && $r->tujuan_kendaraan_id)
                                         <span class="px-2 py-1 bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[10px] uppercase font-bold rounded-full">ANTAR KENDARAAN</span>
@@ -144,8 +144,8 @@
                                     @endif
                                 </td>
                                 <td class="px-4 py-3">
-                                    @if($r->personel)
-                                        <span class="text-xs font-semibold text-slate-800 dark:text-slate-200">{{ $r->personel->nama }}</span>
+                                    @if($r->isTransferKePersonel())
+                                        <span class="text-xs font-semibold text-slate-800 dark:text-slate-200">{{ $r->personel?->nama ?? 'Personel dihapus' }}</span>
                                     @elseif($r->tujuanKendaraan)
                                         <span class="text-xs font-semibold text-slate-800 dark:text-slate-200">{{ $r->tujuanKendaraan->no_polisi }}</span>
                                     @else

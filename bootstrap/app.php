@@ -21,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\CheckSystemLockdown::class,
             \App\Http\Middleware\UpdateUserActivity::class,
             \App\Http\Middleware\CheckAccountStatus::class,
+            \App\Http\Middleware\RestrictPimpinanToDashboard::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

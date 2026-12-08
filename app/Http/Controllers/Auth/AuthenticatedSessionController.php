@@ -51,37 +51,41 @@ class AuthenticatedSessionController extends Controller
         \Illuminate\Support\Facades\Cookie::queue(\Illuminate\Support\Facades\Cookie::forget('simbbm_redirect_to'));
         session()->forget('simbbm_redirect_to');
 
+        if ($request->user()->isPimpinan()) {
+            return redirect()->route('pimpinan.dashboard');
+        }
+
         if (!empty($redirectTo)) {
             $user = Auth::user();
             $target = strtolower(trim($redirectTo));
             
             $targetRoute = match ($target) {
                 'kendaraan', 'kendaraans' => match ($user->role) {
-                    'super_admin', 'kasubbag', 'admin' => 'admin.kendaraans.index',
+                    'super_admin', 'admin' => 'admin.kendaraans.index',
                     'admin_satker', 'satker' => 'satker.kendaraans.index',
                     'petugas_bbm', 'petugas' => 'petugas.dashboard',
                     default => 'dashboard',
                 },
                 'hutang' => match ($user->role) {
-                    'super_admin', 'kasubbag', 'admin' => 'admin.hutang.index',
+                    'super_admin', 'admin' => 'admin.hutang.index',
                     'admin_satker', 'satker' => 'satker.hutang.index',
                     'petugas_bbm', 'petugas' => 'petugas.hutang.index',
                     default => 'dashboard',
                 },
                 'riwayat', 'riwayat bbm' => match ($user->role) {
-                    'super_admin', 'kasubbag', 'admin' => 'admin.riwayat.index',
+                    'super_admin', 'admin' => 'admin.riwayat.index',
                     'admin_satker', 'satker' => 'satker.riwayat.index',
                     'petugas_bbm', 'petugas' => 'petugas.riwayat.index',
                     default => 'dashboard',
                 },
                 'transfer' => match ($user->role) {
-                    'super_admin', 'kasubbag', 'admin' => 'admin.transfer-saldo.index',
+                    'super_admin', 'admin' => 'admin.transfer-saldo.index',
                     'admin_satker', 'satker' => 'satker.kendaraans.index',
                     'petugas_bbm', 'petugas' => 'petugas.dashboard',
                     default => 'dashboard',
                 },
                 'pengajuan', 'pengajuan kendaraan', 'persetujuan', 'persetujuan kendaraan' => match ($user->role) {
-                    'super_admin', 'kasubbag', 'admin' => 'admin.persetujuan-kendaraan.index',
+                    'super_admin', 'admin' => 'admin.persetujuan-kendaraan.index',
                     'admin_satker', 'satker' => 'satker.persetujuan-kendaraan.index',
                     'petugas_bbm', 'petugas' => 'petugas.dashboard',
                     default => 'dashboard',

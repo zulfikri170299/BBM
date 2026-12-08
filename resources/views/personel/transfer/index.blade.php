@@ -410,13 +410,13 @@
                                                         @if($item->target_kendaraan_id)
                                                             <span class="text-indigo-600">Kendaraan: {{ $item->targetKendaraan->no_polisi ?? 'N/A' }}</span>
                                                         @else
-                                                            {{ $item->receiver->nama ?? 'Tidak Diketahui' }}
+                                                            {{ $item->receiver?->nama ?? 'Personel dihapus' }}
                                                         @endif
                                                     </div>
                                                     <div class="text-[10px] sm:text-xs text-slate-600 dark:text-slate-400">Penerima</div>
                                                 @else
                                                     <div class="text-xs sm:text-sm font-medium text-slate-900 dark:text-white">
-                                                        {{ $item->sender->nama ?? 'Tidak Diketahui' }}
+                                                        {{ $item->sender?->nama ?? 'Personel dihapus' }}
                                                     </div>
                                                     <div class="text-[10px] sm:text-xs text-slate-600 dark:text-slate-400">Pengirim</div>
                                                 @endif

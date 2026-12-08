@@ -1,6 +1,6 @@
 
 
-        @if(in_array(auth()->user()->role, ['super_admin', 'kasubbag']))
+        @if(auth()->user()->role === 'super_admin')
             <div class="mt-2 mb-2 px-3 text-[9px] font-black uppercase tracking-widest text-slate-600 dark:text-slate-400">Administration</div>
 
             <a href="{{ route('admin.dashboard') }}"
@@ -589,7 +589,7 @@
 
 
         <p class="px-4 py-1 mt-2 text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest">Komunikasi</p>
-        @if(in_array(auth()->user()->role, ['super_admin', 'kasubbag']))
+        @if(auth()->user()->role === 'super_admin')
             <a href="{{ route('admin.broadcast.index') }}"
                 class="group flex items-center gap-x-2.5 rounded-xl px-3 py-1.5 text-xs font-bold leading-6 transition-all {{ request()->routeIs('admin.broadcast.*') ? 'bg-brand-primary text-white shadow-lg shadow-brand-primary/20' : 'text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-white/5 transition-colors' }}">
                 <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -615,7 +615,7 @@
             </span>
         </a>
 
-        @if(in_array(auth()->user()->role, ['super_admin', 'kasubbag']))
+        @if(auth()->user()->role === 'super_admin')
             <a href="{{ route('admin.satisfaction.index') }}"
                 class="group flex items-center gap-x-2.5 rounded-xl px-3 py-1.5 text-xs font-bold leading-6 transition-all {{ request()->routeIs('admin.satisfaction.*') ? 'bg-brand-primary text-white shadow-lg shadow-brand-primary/20' : 'text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-white/5 transition-colors' }}">
                 <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">

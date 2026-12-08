@@ -18,7 +18,133 @@
     display: none !important;
 }
 
+.pimpinan-page {
+    color-scheme: light;
+    --pimpinan-card-base: #ffffff;
+    --pimpinan-summary-base: #ffffff;
+    --pimpinan-plot: #ffffff;
+    --pimpinan-pertamax: #1d4ed8;
+    --pimpinan-dex: #047857;
+    --pimpinan-other: #6d28d9;
+    --pimpinan-bon: #92400e;
+    --pimpinan-donut-pertamax: var(--pimpinan-pertamax);
+    --pimpinan-donut-dex: var(--pimpinan-dex);
+    --pimpinan-donut-other: var(--pimpinan-other);
+    --pimpinan-donut-empty: #cbd5e1;
+}
+
+.pimpinan-page.dark {
+    color-scheme: dark;
+    --pimpinan-card-base: #101b2c;
+    --pimpinan-summary-base: #0c1828;
+    --pimpinan-plot: #091624;
+    --pimpinan-pertamax: #60a5fa;
+    --pimpinan-dex: #34d399;
+    --pimpinan-other: #a78bfa;
+    --pimpinan-bon: #fbbf24;
+    --pimpinan-donut-empty: #334155;
+}
+
+.pimpinan-card[data-metric="tangki"] { --card-accent: 56, 189, 248; --card-light-ink: #075985; }
+.pimpinan-card[data-metric="satker"] {
+    --card-accent: 45, 212, 191;
+    --card-light-ink: #115e59;
+    --pimpinan-donut-pertamax: #ef4444;
+    --pimpinan-donut-dex: #8b5cf6;
+}
+.pimpinan-card[data-metric="bon"] {
+    --card-accent: 251, 191, 36;
+    --card-light-ink: #854d0e;
+    --pimpinan-donut-pertamax: #f59e0b;
+    --pimpinan-donut-dex: #f43f5e;
+}
+.pimpinan-card[data-metric="kendaraan"] {
+    --card-accent: 129, 140, 248;
+    --card-light-ink: #3730a3;
+    --pimpinan-donut-r2: #818cf8;
+    --pimpinan-donut-r4: #22d3ee;
+    --pimpinan-donut-r6: #fbbf24;
+    --pimpinan-donut-non-kendaraan: #34d399;
+    --pimpinan-donut-roda-lain: #f472b6;
+}
+.pimpinan-card[data-metric="pendapatan"] { --card-accent: 74, 222, 128; --card-light-ink: #166534; }
+.pimpinan-card[data-metric="pemakaian"] { --card-accent: 192, 132, 252; --card-light-ink: #6b21a8; }
+
+.pimpinan-card {
+    --card-ink: var(--card-light-ink);
+    border-color: rgba(var(--card-accent), 0.36);
+    background: linear-gradient(135deg, rgba(var(--card-accent), 0.23), rgba(var(--card-accent), 0.05) 72%), var(--pimpinan-card-base);
+}
+
+.dark .pimpinan-card {
+    --card-ink: rgb(var(--card-accent));
+}
+
+.pimpinan-card:hover,
+.pimpinan-card:focus-within {
+    border-color: rgba(var(--card-accent), 0.76);
+}
+
+.pimpinan-card-icon,
+.pimpinan-card-link {
+    color: var(--card-ink);
+    background-color: rgba(var(--card-accent), 0.14);
+}
+
+.pimpinan-card-arrow {
+    color: var(--card-ink);
+}
+
+.pimpinan-card-link {
+    border: 1px solid rgba(var(--card-accent), 0.25);
+}
+
+.group:hover .pimpinan-card-link,
+.group:focus-visible .pimpinan-card-link {
+    background-color: rgba(var(--card-accent), 0.24);
+}
+
+.pimpinan-card-total {
+    --total-accent: var(--card-accent);
+    --total-ink: var(--card-ink);
+    border-color: rgba(var(--total-accent), 0.28);
+    background: linear-gradient(rgba(var(--total-accent), 0.09), rgba(var(--total-accent), 0.09)), var(--pimpinan-summary-base);
+}
+
+.pimpinan-card-total[data-total="pertamax"] { --total-accent: 59, 130, 246; --total-ink: var(--pimpinan-pertamax); }
+.pimpinan-card-total[data-total="bon"] { --total-accent: 251, 191, 36; --total-ink: var(--pimpinan-bon); }
+.pimpinan-card-total[data-total="dex"] { --total-accent: 52, 211, 153; --total-ink: var(--pimpinan-dex); }
+.pimpinan-card-total[data-total="other"] { --total-accent: 167, 139, 250; --total-ink: var(--pimpinan-other); }
+
+.pimpinan-card-total dt {
+    color: var(--total-ink);
+}
+
+.pimpinan-chart-panel {
+    background: radial-gradient(ellipse at top right, rgba(59, 130, 246, 0.09), transparent 60%), var(--pimpinan-plot);
+}
+
+.pimpinan-chart-panel::before {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    border-radius: 0.75rem 0.75rem 0 0;
+    background: linear-gradient(90deg, #3b82f6, #6366f1 55%, #14b8a6);
+    content: "";
+    pointer-events: none;
+}
+
+.pimpinan-chart-legend {
+    color: var(--legend-color);
+    border-color: currentColor;
+}
+
 @media screen and (max-width: 767px) {
+    .bbm-screen .filter-sheet {
+        bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px) + var(--keyboard-inset, 0px));
+        max-height: min(22rem, calc(var(--visual-height, var(--bbm-viewport-height)) - 1.5rem));
+    }
+
     .bbm-screen {
         --bbm-text-base: 0.875rem;
         --bbm-text-lg: 0.9375rem;

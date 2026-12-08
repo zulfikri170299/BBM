@@ -343,7 +343,7 @@
                                                     {{ $riwayat->tujuanKendaraan->jenis_kendaraan ?? ($riwayat->kendaraan->jenis_kendaraan ?? '-') }}
                                                 </div>
                                             </div>
-                                        @elseif($riwayat->personel_id)
+                                        @elseif($riwayat->tipe_log === 'transfer')
                                             <div class="w-8 h-8 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 flex items-center justify-center shrink-0">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -351,7 +351,7 @@
                                             </div>
                                             <div>
                                                 <div class="text-xs font-bold text-slate-800 dark:text-slate-100">
-                                                    {{ $riwayat->personel->nama ?? '-' }}
+                                                    {{ $riwayat->personel?->nama ?? 'Personel dihapus' }}
                                                 </div>
                                                 <div class="text-[10px] text-slate-400 font-mono">
                                                     NRP: {{ $riwayat->personel->nrp ?? '-' }}

@@ -744,13 +744,6 @@
                 height: var(--bbm-viewport-height);
             }
 
-            @media (max-width: 767px) {
-                .filter-sheet {
-                    bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px) + var(--keyboard-inset, 0px));
-                    max-height: min(22rem, calc(var(--visual-height, var(--bbm-viewport-height)) - 1.5rem));
-                }
-            }
-
             /* Pastikan pop-up SweetAlert selalu di atas elemen modal apapun */
             .swal2-container {
                 z-index: 999999 !important;

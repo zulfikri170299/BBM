@@ -1,56 +1,34 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-slate-800 dark:text-slate-200 leading-tight">
-            {{ __('Global BBM Top-up') }}
-        </h2>
-    </x-slot>
+    <x-admin-form-panel title="Top-up BBM Global" class="max-w-2xl">
+        @if (session('success'))
+            <p role="status" class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200">{{ session('success') }}</p>
+        @endif
 
-    <div class="py-4 sm:py-12 px-2 sm:px-6 lg:px-8">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/5 overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-slate-800 dark:text-white">
-                    @if(session('success'))
-                        <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative mb-4"
-                            role="alert">
-                            <span class="block sm:inline">{{ session('success') }}</span>
-                        </div>
+        <p class="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">Saldo BBM akan ditambahkan ke seluruh kendaraan terdaftar.</p>
+
+        <form action="{{ route('admin.topup.process') }}" method="POST" class="space-y-4">
+            @csrf
+            <div class="grid gap-3.5 sm:grid-cols-2">
+                <div class="min-w-0">
+                    <x-input-label for="amount" value="Jumlah (liter)" />
+                    <x-text-input type="number" name="amount" id="amount" inputmode="numeric" min="1" step="1" required
+                        :value="old('amount')" class="mt-1.5 min-h-11 w-full text-sm" />
+                    <x-input-error :messages="$errors->get('amount')" class="mt-1.5 dark:text-rose-300" />
+                </div>
+                <div class="min-w-0">
+                    <x-input-label for="topup_password" value="Kata sandi top-up" />
+                    <x-text-input type="password" name="topup_password" id="topup_password" required class="mt-1.5 min-h-11 w-full text-sm" />
+                    <x-input-error :messages="$errors->get('topup_password')" class="mt-1.5 dark:text-rose-300" />
+                    @if (!auth()->user()->topup_password)
+                        <p class="mt-1.5 text-xs text-red-600 dark:text-rose-300">
+                            <a href="{{ route('profile.edit') }}" class="font-semibold underline">Atur kata sandi top-up</a> di profil.
+                        </p>
                     @endif
-
-                    <p class="mb-4">Use this form to add balance to ALL registered vehicles.</p>
-
-                    <form action="{{ route('admin.topup.process') }}" method="POST">
-                        @csrf
-                        <div class="mb-4">
-                            <label for="amount" class="block text-slate-700 dark:text-slate-300 text-sm font-bold mb-2">Amount
-                                (Liter):</label>
-                            <input type="number" name="amount" id="amount"
-                                class="shadow appearance-none border rounded w-full py-2 px-3 text-slate-700 dark:text-slate-300 leading-tight focus:outline-none focus:shadow-outline"
-                                min="1" step="1" required>
-                        </div>
-
-                        <div class="mb-6">
-                            <label for="topup_password" class="block text-slate-700 dark:text-slate-300 text-sm font-bold mb-2">Password Top
-                                Up:</label>
-                            <input type="password" name="topup_password" id="topup_password"
-                                class="shadow appearance-none border rounded w-full py-2 px-3 text-slate-700 dark:text-slate-300 leading-tight focus:outline-none focus:shadow-outline"
-                                placeholder="Masukkan password top up" required>
-                            @if(!auth()->user()->topup_password)
-                                <p class="text-xs text-red-500 mt-1">
-                                    Anda belum mengatur password top-up. <a href="{{ route('profile.edit') }}"
-                                        class="underline">Atur di sini</a>.
-                                </p>
-                            @endif
-                        </div>
-
-                        <div class="flex items-center justify-between">
-                            <button type="submit"
-                                class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
-                                data-confirm="Are you sure you want to add this amount to ALL vehicles?">Process
-                                Top-up</button>
-                        </div>
-                    </form>
                 </div>
             </div>
-        </div>
-    </div>
+            <div class="flex justify-end border-t border-slate-200 pt-4 dark:border-white/10">
+                <x-primary-button class="min-h-11" data-confirm="Tambahkan saldo BBM ke seluruh kendaraan terdaftar?">Proses Top-up</x-primary-button>
+            </div>
+        </form>
+    </x-admin-form-panel>
 </x-app-layout>

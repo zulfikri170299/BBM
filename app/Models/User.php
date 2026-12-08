@@ -113,12 +113,17 @@ class User extends Authenticatable
     {
         return match($this->role) {
             'super_admin' => 'Super Admin',
-            'kasubbag' => 'Kasubbag',
+            'kasubbag', 'pimpinan' => 'Pimpinan',
             'admin_satker' => 'Admin Satker',
             'petugas_bbm' => 'Petugas BBM',
             'personel' => 'Personel',
             default => ucfirst($this->role),
         };
+    }
+
+    public function isPimpinan(): bool
+    {
+        return in_array($this->role, ['pimpinan', 'kasubbag'], true);
     }
 
     public function sentChats()

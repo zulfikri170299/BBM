@@ -92,7 +92,7 @@
                             // Role styling badges
                             $badgeStyle = match($u->role) {
                                 'super_admin' => 'bg-purple-50 text-purple-700 dark:bg-purple-500/10 dark:text-purple-400 border-purple-200 dark:border-purple-500/20',
-                                'kasubbag' => 'bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400 border-blue-200 dark:border-blue-500/20',
+                                'pimpinan' => 'bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400 border-blue-200 dark:border-blue-500/20',
                                 'admin_satker' => 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-400 border-indigo-200 dark:border-indigo-500/20',
                                 'petugas_bbm' => 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400 border-amber-200 dark:border-amber-500/20',
                                 'personel' => 'bg-cyan-50 text-cyan-700 dark:bg-cyan-500/10 dark:text-cyan-400 border-cyan-200 dark:border-cyan-500/20',
@@ -102,7 +102,7 @@
                             // Role avatar gradient
                             $avatarGrad = match($u->role) {
                                 'super_admin' => 'from-purple-600 to-indigo-600',
-                                'kasubbag' => 'from-blue-600 to-cyan-600',
+                                'pimpinan' => 'from-blue-600 to-cyan-600',
                                 'admin_satker' => 'from-indigo-600 to-blue-600',
                                 'petugas_bbm' => 'from-amber-500 to-orange-600',
                                 'personel' => 'from-emerald-500 to-teal-600',

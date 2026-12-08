@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\PimpinanDashboardController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -10,6 +11,10 @@ Route::get('/', function () {
 Route::get('/dashboard', function (\Illuminate\Http\Request $request) {
     $user = auth()->user();
 
+    if ($user->isPimpinan()) {
+        return redirect()->route('pimpinan.dashboard');
+    }
+
     // Safety net: Cek jika ada target menu yang tersimpan di cookie atau session
     $cookieTarget = $request->cookie('simbbm_redirect_to') ?? session('simbbm_redirect_to');
     if ($cookieTarget) {
@@ -19,31 +24,31 @@ Route::get('/dashboard', function (\Illuminate\Http\Request $request) {
         $target = strtolower(trim($cookieTarget));
         $targetRoute = match ($target) {
             'kendaraan', 'kendaraans' => match ($user->role) {
-                'super_admin', 'kasubbag', 'admin' => 'admin.kendaraans.index',
+                'super_admin', 'admin' => 'admin.kendaraans.index',
                 'admin_satker', 'satker' => 'satker.kendaraans.index',
                 'petugas_bbm', 'petugas' => 'petugas.dashboard',
                 default => null,
             },
             'hutang' => match ($user->role) {
-                'super_admin', 'kasubbag', 'admin' => 'admin.hutang.index',
+                'super_admin', 'admin' => 'admin.hutang.index',
                 'admin_satker', 'satker' => 'satker.hutang.index',
                 'petugas_bbm', 'petugas' => 'petugas.hutang.index',
                 default => null,
             },
             'riwayat', 'riwayat bbm' => match ($user->role) {
-                'super_admin', 'kasubbag', 'admin' => 'admin.riwayat.index',
+                'super_admin', 'admin' => 'admin.riwayat.index',
                 'admin_satker', 'satker' => 'satker.riwayat.index',
                 'petugas_bbm', 'petugas' => 'petugas.riwayat.index',
                 default => null,
             },
             'transfer' => match ($user->role) {
-                'super_admin', 'kasubbag', 'admin' => 'admin.transfer-saldo.index',
+                'super_admin', 'admin' => 'admin.transfer-saldo.index',
                 'admin_satker', 'satker' => 'satker.kendaraans.index',
                 'petugas_bbm', 'petugas' => 'petugas.dashboard',
                 default => null,
             },
             'persetujuan', 'persetujuan kendaraan' => match ($user->role) {
-                'super_admin', 'kasubbag', 'admin' => 'admin.persetujuan-kendaraan.index',
+                'super_admin', 'admin' => 'admin.persetujuan-kendaraan.index',
                 'admin_satker', 'satker' => 'satker.persetujuan-kendaraan.index',
                 'petugas_bbm', 'petugas' => 'petugas.dashboard',
                 default => null,
@@ -60,7 +65,7 @@ Route::get('/dashboard', function (\Illuminate\Http\Request $request) {
         }
     }
 
-    if ($user->role === 'super_admin' || $user->role === 'kasubbag') {
+    if ($user->role === 'super_admin') {
         return redirect()->route('admin.dashboard');
     } elseif ($user->role === 'admin_satker') {
         return redirect()->route('satker.dashboard');
@@ -69,6 +74,10 @@ Route::get('/dashboard', function (\Illuminate\Http\Request $request) {
     }
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
+
+Route::get('/pimpinan/dashboard', PimpinanDashboardController::class)
+    ->middleware(['auth', 'verified'])
+    ->name('pimpinan.dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -121,7 +130,7 @@ Route::middleware('auth')->group(function () {
     Route::resource('catatan', \App\Http\Controllers\CatatanController::class)->only(['index', 'store', 'update', 'destroy']);
 });
 
-Route::middleware(['auth', 'role:super_admin,kasubbag'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'role:super_admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [\App\Http\Controllers\Admin\AdminController::class, 'index'])->name('dashboard');
     Route::get('/topup', [\App\Http\Controllers\Admin\AdminController::class, 'topup'])->name('topup')->middleware('role:super_admin');
     Route::post('/topup', [\App\Http\Controllers\Admin\AdminController::class, 'processTopup'])->name('topup.process')->middleware('role:super_admin');

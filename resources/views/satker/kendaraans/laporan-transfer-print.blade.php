@@ -178,8 +178,8 @@
                         @if($riwayat->tipe_log == 'masuk' || ($riwayat->tipe_log == 'transfer' && $riwayat->tujuan_kendaraan_id))
                             <b>{{ $riwayat->tujuanKendaraan->no_polisi ?? '-' }}</b><br>
                             <span class="small">{{ $riwayat->tujuanKendaraan->jenis_kendaraan ?? '-' }}</span>
-                        @elseif($riwayat->personel_id)
-                            <b>{{ $riwayat->personel->nama ?? '-' }}</b><br>
+                        @elseif($riwayat->tipe_log === 'transfer')
+                            <b>{{ $riwayat->personel?->nama ?? 'Personel dihapus' }}</b><br>
                             <span class="small">NRP: {{ $riwayat->personel->nrp ?? '-' }}</span>
                         @else
                             <b style="color: #e11d48;">PUSAT (POTONGAN)</b><br>

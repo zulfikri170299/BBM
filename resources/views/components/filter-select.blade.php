@@ -1,5 +1,6 @@
 @props([
     'name',
+    'id' => null,
     'value' => '',
     'placeholder' => 'Semua',
     'options' => [],
@@ -7,6 +8,8 @@
     'searchPlaceholder' => 'Cari...',
     'icon' => 'building', // building, bbm, car, shield, calendar, filter
     'autoSubmit' => false,
+    'clearable' => true,
+    'compactTrigger' => false,
 ])
 
 @php
@@ -55,6 +58,21 @@
         const q = this.search.toLowerCase().trim();
         return this.options.filter(o => o.label.toLowerCase().includes(q));
     },
+    openOptions(focusOption = false) {
+        this.open = true;
+        $nextTick(() => {
+            if (focusOption) {
+                ($refs.optionList.querySelector('[aria-pressed=true]') ?? $refs.optionList.querySelector('button'))?.focus();
+            } else if ($refs.searchInput && window.innerWidth >= 768) {
+                $refs.searchInput.focus();
+            }
+        });
+    },
+    moveOptionFocus(event, direction) {
+        const options = [...$refs.optionList.querySelectorAll('button')];
+        const index = options.indexOf(event.target);
+        options[index + direction]?.focus();
+    },
     selectOption(val, label) {
         this.selectedVal = val;
         this.selectedLabel = label;
@@ -64,18 +82,26 @@
             const form = $el.closest('form');
             if (form && {{ $autoSubmit ? 'true' : 'false' }}) {
                 form.submit();
+            } else {
+                $refs.trigger.focus();
             }
         });
     }
 }" @click.outside="open = false" @keydown.escape.stop="if (open) { open = false; $refs.trigger.focus(); }">
     <!-- Hidden input to submit with the form -->
-    <input type="hidden" name="{{ $name }}" :value="selectedVal">
+    <input type="hidden" name="{{ $name }}" value="{{ $currentVal }}" :value="selectedVal">
 
     <!-- Trigger Button -->
-    <button type="button" x-ref="trigger" :aria-expanded="open" @click="open = !open; $nextTick(() => { if(open && $refs.searchInput && window.innerWidth >= 768) $refs.searchInput.focus() })"
-        class="w-full h-11 px-3 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-white/10 rounded-xl text-xs font-medium text-left flex items-center justify-between transition-all hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+    <button type="button" x-ref="trigger" @if ($id) id="{{ $id }}" aria-controls="{{ $id }}-options" @endif
+        :aria-expanded="open" @click="open ? open = false : openOptions()" @keydown.down.prevent="openOptions(true)"
+        @if (!$clearable) :aria-label="@js($placeholder) + ' ' + selectedLabel" @endif
+        @class([
+            'w-full h-11 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-white/10 rounded-xl text-xs font-medium text-left flex items-center justify-between transition-all hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500',
+            'px-2 sm:px-3' => $compactTrigger,
+            'px-3' => !$compactTrigger,
+        ])
         :class="{ 'ring-2 ring-blue-500 border-transparent': open, 'border-blue-500/50 text-blue-600 dark:text-blue-400': selectedVal !== '' }">
-        <div class="flex items-center gap-2 truncate pr-2">
+        <div @class(['flex items-center gap-2 truncate', 'pr-1 sm:pr-2 max-sm:[&>svg]:hidden' => $compactTrigger, 'pr-2' => !$compactTrigger])>
             @if($icon === 'building')
                 <svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
@@ -101,14 +127,16 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
                 </svg>
             @endif
-            <span class="truncate font-semibold" :class="selectedVal ? 'text-slate-800 dark:text-white' : 'text-slate-500 dark:text-slate-400'" x-text="selectedLabel"></span>
+            <span class="truncate font-semibold" :class="selectedVal ? 'text-slate-800 dark:text-white' : 'text-slate-500 dark:text-slate-400'" x-text="selectedLabel">{{ $selectedLabel }}</span>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-            <template x-if="selectedVal !== ''">
-                <span @click.stop="selectOption('', @js($placeholder))" class="p-1 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400 hover:text-rose-500 transition-colors" title="Reset">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                </span>
-            </template>
+            @if ($clearable)
+                <template x-if="selectedVal !== ''">
+                    <span @click.stop="selectOption('', @js($placeholder))" class="p-1 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400 hover:text-rose-500 transition-colors" title="Reset">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </span>
+                </template>
+            @endif
             <svg class="w-4 h-4 text-slate-400 transition-transform duration-200" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
             </svg>
@@ -116,7 +144,7 @@
     </button>
 
     <div x-show="open" x-cloak class="fixed inset-0 z-[59] bg-slate-950/50 md:hidden" @click="open = false"></div>
-    <div x-show="open" x-cloak
+    <div x-show="open" x-cloak @if ($id) id="{{ $id }}-options" @endif
         x-transition:enter="transition ease-out duration-150"
         x-transition:enter-start="opacity-0 scale-95 -translate-y-1"
         x-transition:enter-end="opacity-100 scale-100 translate-y-0"
@@ -136,29 +164,33 @@
                 <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
-                <input type="text" x-ref="searchInput" x-model="search" placeholder="{{ $searchPlaceholder }}"
+                <input type="text" x-ref="searchInput" x-model="search" placeholder="{{ $searchPlaceholder }}" aria-label="{{ $searchPlaceholder }}"
+                    @keydown.enter.prevent="if (search.trim() && filteredOptions.length) { const option = filteredOptions[0]; selectOption(option.value, option.label); }"
                     class="w-full pl-8 pr-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-lg text-xs font-medium text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500">
             </div>
         </div>
         @endif
 
         <!-- Options List -->
-        <div class="overflow-y-auto divide-y divide-slate-100 dark:divide-white/5 custom-scrollbar p-1 flex-1 min-h-0 overscroll-contain">
-            <button type="button" @click="selectOption('', @js($placeholder))"
-                class="w-full min-h-11 md:min-h-0 text-left px-3 py-2 rounded-lg text-xs flex items-center justify-between transition-colors"
-                :class="selectedVal === '' ? 'bg-blue-600/10 text-blue-600 dark:bg-blue-500/20 dark:text-white font-bold' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'">
-                <span class="flex items-center gap-2 truncate pr-2">
-                    <span class="w-2 h-2 rounded-full" :class="selectedVal === '' ? 'bg-blue-500' : 'bg-slate-300 dark:bg-slate-600'"></span>
-                    {{ $placeholder }}
-                </span>
-                <template x-if="selectedVal === ''">
-                    <svg class="w-4 h-4 text-blue-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                </template>
-            </button>
+        <div x-ref="optionList" @keydown.down.prevent="moveOptionFocus($event, 1)" @keydown.up.prevent="moveOptionFocus($event, -1)"
+            class="overflow-y-auto divide-y divide-slate-100 dark:divide-white/5 custom-scrollbar p-1 flex-1 min-h-0 overscroll-contain">
+            @if ($clearable)
+                <button type="button" @click="selectOption('', @js($placeholder))" :aria-pressed="selectedVal === ''"
+                    class="w-full min-h-11 md:min-h-0 text-left px-3 py-2 rounded-lg text-xs flex items-center justify-between transition-colors"
+                    :class="selectedVal === '' ? 'bg-blue-600/10 text-blue-600 dark:bg-blue-500/20 dark:text-white font-bold' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'">
+                    <span class="flex items-center gap-2 truncate pr-2">
+                        <span class="w-2 h-2 rounded-full" :class="selectedVal === '' ? 'bg-blue-500' : 'bg-slate-300 dark:bg-slate-600'"></span>
+                        {{ $placeholder }}
+                    </span>
+                    <template x-if="selectedVal === ''">
+                        <svg class="w-4 h-4 text-blue-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                    </template>
+                </button>
+            @endif
 
             <template x-for="opt in filteredOptions" :key="opt.value">
-                <button type="button" @click="selectOption(opt.value, opt.label)"
-                    class="w-full min-h-11 md:min-h-0 text-left px-3 py-2 rounded-lg text-xs flex items-center justify-between transition-colors"
+                <button type="button" @click="selectOption(opt.value, opt.label)" :aria-pressed="selectedVal === opt.value"
+                    class="w-full min-h-11 md:min-h-0 text-left px-3 py-2 rounded-lg text-xs flex items-center justify-between transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500"
                     :class="selectedVal == opt.value ? 'bg-blue-600/10 text-blue-600 dark:bg-blue-500/20 dark:text-white font-bold' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'">
                     <span class="min-w-0 break-words pr-2" x-text="opt.label"></span>
                     <template x-if="selectedVal == opt.value">
