@@ -6,9 +6,7 @@
     <title>Laporan BBM {{ $satkerName ?? '-' }} - {{ $namaBulan }} {{ $tahun }}</title>
     <style>
         @page {
-            margin: 10mm 10mm;
-            size: 330.2mm 215.9mm landscape;
-            /* F4 Landscape */
+            margin: 8mm;
         }
 
         body {
@@ -20,11 +18,11 @@
 
         .laporan-title {
             text-align: center;
-            padding: 0 0 15px 0;
+            padding-bottom: 8pt;
         }
 
         .laporan-title h2 {
-            font-size: 14pt;
+            font-size: 11pt;
             font-weight: bold;
             text-transform: uppercase;
             margin: 0 0 4px 0;
@@ -40,13 +38,13 @@
         .laporan-tbl {
             border-collapse: collapse;
             width: 100%;
-            font-size: 7.5pt;
+            font-size: 6pt;
         }
 
         .laporan-tbl th,
         .laporan-tbl td {
-            border: 0.8pt solid #000;
-            padding: 3px 2px;
+            border: 0.45pt solid #000;
+            padding: 1.5pt 1.25pt;
             text-align: center;
             vertical-align: middle;
         }
@@ -57,18 +55,18 @@
 
         .laporan-tbl .text-left {
             text-align: left;
-            padding-left: 5px;
+            padding-left: 2.5pt;
         }
 
         .laporan-tbl .bold {
             font-weight: bold;
         }
 
-        .rotate-date {
-            font-size: 7pt;
-            font-weight: bold;
-            display: block;
-            margin: 0 auto;
+        .laporan-tbl .day {
+            width: 10pt;
+            padding-right: 0;
+            padding-left: 0;
+            font-size: 5.25pt;
         }
 
         .footer-sig {
@@ -93,7 +91,7 @@
 </head>
 
 <body>
-    @include('components.pdf-header')
+    @include('components.pdf-header', ['logoWidth' => '85px', 'headerMargin' => '12px', 'headerFontSize' => '9pt'])
     <div class="laporan-title">
         <h2>LAPORAN BBM BULAN {{ strtoupper($namaBulan) }} TAHUN {{ $tahun }}</h2>
     </div>
@@ -101,23 +99,23 @@
     <table class="laporan-tbl">
         <thead>
             <tr>
-                <th rowspan="2" style="width:20px;">NO</th>
-                <th rowspan="2" style="width:110px;">JENIS KENDARAAN</th>
-                <th rowspan="2" style="width:75px;">NOPOL</th>
-                <th rowspan="2" style="width:65px;">JENIS BBM</th>
-                <th rowspan="2" style="width:55px;">SISA BBM<br>BULAN<br>{{ strtoupper($namaBulanSebelumnya) }}</th>
-                <th rowspan="2" style="width:55px;">TOP UP BBM<br>BULAN<br>{{ strtoupper($namaBulan) }}</th>
-                <th rowspan="2" style="width:25px;">TM</th>
-                <th rowspan="2" style="width:35px;">TK</th>
+                <th rowspan="2" style="width:16pt;">NO</th>
+                <th rowspan="2" style="width:69pt;">JENIS KENDARAAN</th>
+                <th rowspan="2" style="width:47pt;">NOPOL</th>
+                <th rowspan="2" style="width:44pt;">JENIS BBM</th>
+                <th rowspan="2" style="width:40pt;">SISA BBM<br>BULAN<br>{{ strtoupper($namaBulanSebelumnya) }}</th>
+                <th rowspan="2" style="width:40pt;">TOP UP BBM<br>BULAN<br>{{ strtoupper($namaBulan) }}</th>
+                <th rowspan="2" style="width:24pt;">TM</th>
+                <th rowspan="2" style="width:25pt;">TK</th>
+                <th rowspan="2" style="width:25pt;">BON</th>
+                <th rowspan="2" style="width:29pt;">TOTAL<br>BBM</th>
                 <th colspan="{{ $daysInMonth }}">LAPORAN PEMAKAIAN BULAN {{ strtoupper($namaBulan) }}</th>
-                <th rowspan="2" style="width:35px;">TOTAL<br>PAKAI</th>
-                <th rowspan="2" style="width:35px;">SISA<br>BBM</th>
+                <th rowspan="2" style="width:29pt;">TOTAL<br>PAKAI</th>
+                <th rowspan="2" style="width:29pt;">SISA<br>BBM</th>
             </tr>
             <tr>
                 @for($d = 1; $d <= $daysInMonth; $d++)
-                    <th style="padding:0; width:17px;">
-                        <div class="rotate-date">{{ $d }}</div>
-                    </th>
+                    <th class="day">{{ $d }}</th>
                 @endfor
             </tr>
         </thead>
@@ -127,14 +125,16 @@
                     <td>{{ $index + 1 }}</td>
                     <td class="text-left">{{ strtoupper($row['jenis_kendaraan']) }}</td>
                     <td>{{ strtoupper($row['no_polisi']) }}</td>
-                    <td style="font-size:6.5pt;">{{ strtoupper($row['jenis_bbm']) }}</td>
+                    <td>{{ strtoupper($row['jenis_bbm']) }}</td>
                     <td>{{ $row['sisa_bulan_lalu'] != 0 ? number_format($row['sisa_bulan_lalu'], 0, ',', '.') : '' }}</td>
                     <td>{{ $row['topup_bulan_ini'] > 0 ? number_format($row['topup_bulan_ini'], 0, ',', '.') : '' }}</td>
                     <td>{{ $row['tm_bulan_ini'] > 0 ? number_format($row['tm_bulan_ini'], 0, ',', '.') : '' }}</td>
                     <td>{{ $row['tk_bulan_ini'] > 0 ? number_format($row['tk_bulan_ini'], 0, ',', '.') : '' }}
                     </td>
+                    <td>{{ $row['bon_bulan_lalu'] != 0 ? number_format($row['bon_bulan_lalu'], 0, ',', '.') : '' }}</td>
+                    <td>{{ number_format($row['total_bbm'], 0, ',', '.') }}</td>
                     @for($d = 1; $d <= $daysInMonth; $d++)
-                        <td style="font-size: 6.5pt; padding:0;">
+                        <td class="day">
                             {{ $row['daily_usage'][$d] ? number_format($row['daily_usage'][$d], 0, ',', '.') : '' }}
                         </td>
                     @endfor
@@ -145,14 +145,14 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="{{ 8 + $daysInMonth + 2 }}" style="padding:20px; color:#999;">Belum ada data kendaraan</td>
+                    <td colspan="{{ 10 + $daysInMonth + 2 }}" style="padding:20px; color:#999;">Belum ada data kendaraan</td>
                 </tr>
             @endforelse
 
             <!-- Summary Rows -->
             @foreach($summaryByBbm as $jenisBbm => $summary)
                 <tr class="bold">
-                    <td colspan="4" class="text-left" style="padding-left:15px;">TOTAL {{ strtoupper($jenisBbm) }}</td>
+                    <td colspan="4" class="text-left">TOTAL {{ strtoupper($jenisBbm) }}</td>
                     <td>{{ $summary['sisa_bulan_lalu'] == 0 ? '0' : number_format($summary['sisa_bulan_lalu'], 0, ',', '.') }}
                     </td>
                     <td>{{ $summary['topup_bulan_ini'] == 0 ? '0' : number_format($summary['topup_bulan_ini'], 0, ',', '.') }}
@@ -161,8 +161,10 @@
                     </td>
                     <td>{{ $summary['tk_bulan_ini'] == 0 ? '0' : number_format($summary['tk_bulan_ini'], 0, ',', '.') }}
                     </td>
+                    <td>{{ number_format($summary['bon_bulan_lalu'], 0, ',', '.') }}</td>
+                    <td>{{ number_format($summary['total_bbm'], 0, ',', '.') }}</td>
                     @for($d = 1; $d <= $daysInMonth; $d++)
-                        <td></td>
+                        <td class="day"></td>
                     @endfor
                     <td>{{ $summary['total_pemakaian'] == 0 ? '0' : number_format($summary['total_pemakaian'], 0, ',', '.') }}
                     </td>
@@ -172,7 +174,10 @@
         </tbody>
     </table>
 
-    @include('components.pdf-signature', ['satkerId' => $satkerId ?? ($satker->id ?? null)])
+    @include('components.pdf-signature', [
+        'satkerId' => $satkerId ?? ($satker->id ?? null),
+        'useGlobalSigner' => false,
+    ])
 </body>
 
 </html>

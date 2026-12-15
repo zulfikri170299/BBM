@@ -402,7 +402,7 @@ class KendaraanController extends Controller
         $data['satkerName'] = auth()->user()->satker->nama_satker ?? '';
 
         $pdf = Pdf::loadView('satker.kendaraans.laporan-bulanan-print', $data)
-            ->setPaper([0, 0, 609.45, 935.43], 'landscape'); // F4 (215mm x 330mm)
+            ->setPaper('a4', 'landscape');
 
         return $pdf->stream('laporan-bulanan-bbm-' . $data['namaBulan'] . '-' . $tahun . '.pdf');
     }
@@ -475,21 +475,33 @@ class KendaraanController extends Controller
 
         $rows = [];
         $summaryByBbm = [];
+        $bonBulanLalu = \App\Services\LaporanBulananBon::outstanding($satkerId, $prevMonthEndWita);
+        $bonBulanIni = \App\Services\LaporanBulananBon::takenDuring($satkerId, $startDateWita, $endDateWita);
 
         foreach ($kendaraans as $kendaraan) {
-            // Top Up bulan ini (Masuk di Satker ini)
+            $bonKey = \App\Services\LaporanBulananBon::key($kendaraan->no_polisi, $kendaraan->jenis_bbm);
+            $bonKendaraanBulanIni = $bonBulanIni->get($bonKey, collect());
+            $pemakaianBonHarian = $bonKendaraanBulanIni->groupBy('tanggal_bon')->map->sum('jumlah_bon');
+
+            // Top up manual dari Super Admin dilaporkan sebagai TM.
             $topupMasuk = \App\Models\RiwayatTopup::withoutGlobalScopes()->where('satker_id', $satkerId)
                 ->where('kendaraan_id', $kendaraan->id)
                 ->where('tipe', 'masuk')
                 ->whereBetween('created_at', [$startUtc, $endUtc])
-                ->sum('jumlah');
+                ->selectRaw('COALESCE(SUM(jumlah), 0) AS total_masuk')
+                ->selectRaw('COALESCE(SUM(CASE WHEN LOWER(metode) = ? THEN jumlah ELSE 0 END), 0) AS total_manual', ['manual'])
+                ->toBase()
+                ->first();
             
             $topupKeluarAll = \App\Models\RiwayatTopup::withoutGlobalScopes()->where('satker_id', $satkerId)
                 ->where('kendaraan_id', $kendaraan->id)
                 ->where('tipe', 'keluar')
                 ->whereBetween('created_at', [$startUtc, $endUtc])
                 ->get();
-            $topupKeluar = $topupKeluarAll->whereNotIn('metode', ['potong_saldo_hangus', 'POTONG_SALDO_MASAL_HANGUS'])->sum('jumlah');
+            $topupKeluar = \App\Services\LaporanBulananBon::outgoingBalance(
+                $topupKeluarAll->whereNotIn('metode', ['potong_saldo_hangus', 'POTONG_SALDO_MASAL_HANGUS']),
+                $bonKendaraanBulanIni
+            );
 
             // Total hangus kumulatif sampai akhir bulan ini (meniadakan saldo lebih di laporan agar tidak rancu dan tidak minus)
             $hangusKumulatif = \App\Models\RiwayatTopup::withoutGlobalScopes()->where('satker_id', $satkerId)
@@ -509,7 +521,9 @@ class KendaraanController extends Controller
             // Hangus meniadakan saldo lebih di top up masuk kumulatif
             $topupMasukSebelumnyaBersih = max(0, $totalTopupSampaiSebelumnyaMasuk - $hangusKumulatif);
             $sisaHangus = max(0, $hangusKumulatif - $totalTopupSampaiSebelumnyaMasuk);
-            $topupBulanIni = max(0, $topupMasuk - $sisaHangus); // Hanya saldo MASUK riil yang dihitung sebagai Top Up
+            $topupBulanIni = max(0, $topupMasuk->total_masuk - $sisaHangus);
+            $topupManualBulanIni = min($topupMasuk->total_manual, $topupBulanIni);
+            $topupBulanIni -= $topupManualBulanIni;
             
             $totalTopupSampaiSebelumnyaKeluar = \App\Models\RiwayatTopup::withoutGlobalScopes()->where('satker_id', $satkerId)
                 ->where('kendaraan_id', $kendaraan->id)
@@ -525,15 +539,6 @@ class KendaraanController extends Controller
                 ->where('kendaraan_id', $kendaraan->id)
                 ->where('tanggal', '<=', $prevMonthEndUtc)
                 ->sum('liter');
-
-            // Total hutang (bon) sampai akhir bulan lalu yang MASIH BELUM dibayar
-            // (Hutang yang dibayar di bulan ini akan dicatat keluar di kolom TK bulan ini)
-            $totalHutangSampaiSebelumnya = \App\Models\Hutang::withoutGlobalScopes()->where('satker_id', $satkerId)
-                ->where('nopol', $kendaraan->no_polisi)
-                ->where('jenis_bbm', $kendaraan->jenis_bbm)
-                ->where('tanggal_bon', '<', $startDateWita->format('Y-m-d'))
-                ->where('status', 'belum_dibayar')
-                ->sum('jumlah_bon');
 
             // Total transfer keluar (saldo personil) sampai akhir bulan lalu di Satker ini
             $totalTransferKeluarSebelumnya = \App\Models\RiwayatTransferSaldoPersonel::withoutGlobalScopes()->where('satker_id', $satkerId)
@@ -554,8 +559,8 @@ class KendaraanController extends Controller
             
             $totalTmSampaiSebelumnya = $totalTmSampaiSebelumnya1 + $totalTmSampaiSebelumnya2;
 
-            // Sisa BBM bulan lalu = (total top up masuk bersih + total TM) - (total top up keluar + total pemakaian + total hutang + total transfer keluar)
-            $sisaBulanLalu = max(0, ($topupMasukSebelumnyaBersih + $totalTmSampaiSebelumnya) - ($totalTopupSampaiSebelumnyaKeluar + $totalPemakaianSampaiSebelumnya + $totalHutangSampaiSebelumnya + $totalTransferKeluarSebelumnya));
+            // BON yang masih terutang dikurangkan melalui kolom BON.
+            $sisaBulanLalu = max(0, ($topupMasukSebelumnyaBersih + $totalTmSampaiSebelumnya) - ($totalTopupSampaiSebelumnyaKeluar + $totalPemakaianSampaiSebelumnya + $totalTransferKeluarSebelumnya));
 
             // Transfer Masuk (TM) bulan ini
             $tmBulanIni1 = \App\Models\RiwayatTransferSaldoPersonel::withoutGlobalScopes()->where('satker_id', $satkerId)
@@ -568,7 +573,7 @@ class KendaraanController extends Controller
                 ->whereBetween('created_at', [$startUtc, $endUtc])
                 ->sum('jumlah');
 
-            $tmBulanIni = $tmBulanIni1 + $tmBulanIni2;
+            $tmBulanIni = $tmBulanIni1 + $tmBulanIni2 + $topupManualBulanIni;
 
             // Transfer Keluar (TK) bulan ini (ke personil ATAU kendaraan lain ATAU potong saldo central)
             $tkBulanIni = \App\Models\RiwayatTransferSaldoPersonel::withoutGlobalScopes()->where('satker_id', $satkerId)
@@ -579,15 +584,15 @@ class KendaraanController extends Controller
             // Gabungkan transfer keluar dengan potong saldo (keluar)
             $tkBulanIni = $tkBulanIni + $topupKeluar;
 
-            $totalBbm = $sisaBulanLalu + $topupBulanIni + $tmBulanIni - $tkBulanIni;
-            
+            $sisaBonBulanLalu = $bonBulanLalu->get($bonKey)?->sum('jumlah_bon') ?? 0;
+
             // Pemakaian per hari bulan ini di Satker ini
             $dailyUsage = [];
-            $totalPemakaian = 0;
+            $totalPemakaianAktual = 0;
             for ($d = 1; $d <= $daysInMonth; $d++) {
                 $dateStartWita = \Carbon\Carbon::create($tahun, $bulan, $d, 0, 0, 0, 'Asia/Makassar');
                 $dateEndWita = $dateStartWita->copy()->endOfDay();
-                $dayStartUtc = $dateStartWita->setTimezone('UTC')->format('Y-m-d H:i:s');
+                $dayStartUtc = $dateStartWita->copy()->setTimezone('UTC')->format('Y-m-d H:i:s');
                 $dayEndUtc = $dateEndWita->setTimezone('UTC')->format('Y-m-d H:i:s');
 
                 $usage = \App\Models\TransaksiBbm::withoutGlobalScopes()->where('satker_id', $satkerId)
@@ -595,26 +600,15 @@ class KendaraanController extends Controller
                     ->whereBetween('tanggal', [$dayStartUtc, $dayEndUtc])
                     ->sum('liter');
 
-                // Tambahkan hutang (bon) pada tanggal ini
-                $usageHutang = \App\Models\Hutang::withoutGlobalScopes()->where('satker_id', $satkerId)
-                    ->where('nopol', $kendaraan->no_polisi)
-                    ->where('jenis_bbm', $kendaraan->jenis_bbm)
-                    ->where('tanggal_bon', $dateStartWita->format('Y-m-d'))
-                    ->sum('jumlah_bon');
-                $usage += $usageHutang;
+                $usage += $pemakaianBonHarian->get($dateStartWita->toDateString(), 0);
 
                 $dailyUsage[$d] = $usage > 0 ? round($usage, 0) : null;
-                $totalPemakaian += $usage;
+                $totalPemakaianAktual += $usage;
             }
-
-            // Total Pemakaian = Total Harian (Tanpa Hangus)
-
-            // Sisa BBM = Total BBM - Total Pemakaian (Metode hangus tidak dimunculkan/dikurangkan di laporan agar tidak rancu dan tidak minus)
-            $sisaBbm = max(0, $totalBbm - $totalPemakaian);
 
             // Jika kendaraan sudah dihapus (soft-deleted), tapi di periode bulan ini sama sekali tidak ada data/aktivitas (semua 0),
             // lewati agar tidak membebani tabel di bulan-bulan baru mendatang.
-            if ($kendaraan->trashed() && $sisaBulanLalu == 0 && $topupBulanIni == 0 && $tmBulanIni == 0 && $totalPemakaian == 0 && $tkBulanIni == 0 && $sisaBbm == 0) {
+            if ($kendaraan->trashed() && $sisaBulanLalu == 0 && $topupBulanIni == 0 && $tmBulanIni == 0 && $totalPemakaianAktual == 0 && $tkBulanIni == 0 && $sisaBonBulanLalu == 0) {
                 continue;
             }
 
@@ -626,13 +620,15 @@ class KendaraanController extends Controller
                 'sisa_bulan_lalu' => round($sisaBulanLalu, 0),
                 'topup_bulan_ini' => round($topupBulanIni, 0),
                 'tm_bulan_ini' => round($tmBulanIni, 0),
-                'total_bbm' => round($totalBbm, 0),
-                'tk_bulan_ini' => round($tkBulanIni, 0), 
+                'tk_bulan_ini' => round($tkBulanIni, 0),
+                'bon_bulan_lalu' => round($sisaBonBulanLalu, 0),
                 'has_transfer' => $tkBulanIni > 0,
                 'daily_usage' => $dailyUsage,
-                'total_pemakaian' => round($totalPemakaian + $tkBulanIni, 0),
-                'sisa_bbm' => round($sisaBbm, 0),
+                'total_pemakaian' => array_sum($dailyUsage),
             ];
+            $row['total_bbm'] = $row['sisa_bulan_lalu'] + $row['topup_bulan_ini'] + $row['tm_bulan_ini']
+                - $row['tk_bulan_ini'] - $row['bon_bulan_lalu'];
+            $row['sisa_bbm'] = $row['total_bbm'] - $row['total_pemakaian'];
             $rows[] = $row;
 
             // Summary per jenis BBM
@@ -644,6 +640,7 @@ class KendaraanController extends Controller
                     'tm_bulan_ini' => 0,
                     'total_bbm' => 0,
                     'tk_bulan_ini' => 0,
+                    'bon_bulan_lalu' => 0,
                     'total_pemakaian' => 0,
                     'sisa_bbm' => 0,
                 ];
@@ -653,6 +650,7 @@ class KendaraanController extends Controller
             $summaryByBbm[$bbm]['tm_bulan_ini'] += $row['tm_bulan_ini'];
             $summaryByBbm[$bbm]['total_bbm'] += $row['total_bbm'];
             $summaryByBbm[$bbm]['tk_bulan_ini'] += $row['tk_bulan_ini'];
+            $summaryByBbm[$bbm]['bon_bulan_lalu'] += $row['bon_bulan_lalu'];
             $summaryByBbm[$bbm]['total_pemakaian'] += $row['total_pemakaian'];
             $summaryByBbm[$bbm]['sisa_bbm'] += $row['sisa_bbm'];
         }

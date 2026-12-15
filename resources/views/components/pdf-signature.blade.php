@@ -32,10 +32,10 @@
     }
 
     // Ambil penanda tangan satker tersebut
-    $penandaTangan = \App\Models\PenandaTangan::getForPdf($resolvedSatkerId);
+    $penandaTangan = $resolvedSatkerId ? \App\Models\PenandaTangan::getForPdf($resolvedSatkerId) : null;
 
-    // Fallback: jika satker belum mendaftarkan penanda tangan, gunakan penanda tangan global / default
-    if (!$penandaTangan && $resolvedSatkerId) {
+    // Gunakan penanda tangan global jika diizinkan oleh laporan.
+    if (!$penandaTangan && ($useGlobalSigner ?? true)) {
         $penandaTangan = \App\Models\PenandaTangan::getForPdf(null);
     }
 
