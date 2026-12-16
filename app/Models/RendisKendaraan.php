@@ -21,7 +21,7 @@ class RendisKendaraan extends Model
         ] as [$literPerHari, $volume]) {
             $indeks[] = [
                 'liter' => $literPerHari,
-                'hari' => $volume > 0 ? (int) round($volume / max($literPerHari, 1)) : 0,
+                'hari' => $volume > 0 && $literPerHari > 0 ? (int) round($volume / $literPerHari) : 0,
             ];
         }
 

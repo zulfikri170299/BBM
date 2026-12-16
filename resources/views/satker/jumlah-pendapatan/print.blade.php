@@ -35,8 +35,8 @@
 
     @include('components.pdf-header', ['logoWidth' => '52px', 'headerMargin' => '8px', 'headerFontSize' => '9pt'])
 
-    <h1>JUMLAH PENDAPATAN RENDIS BBM KENDARAAN</h1>
-    <p class="periode">TW {{ $quarterName }} {{ $tahun }} | {{ implode(' - ', array_values($months)) }}</p>
+    <h1>JUMLAH PENDAPATAN BBM TW {{ $quarterName }} T.A. {{ $tahun }}</h1>
+    <p class="periode">{{ implode(' - ', array_values($months)) }}</p>
 
     <table class="rekap">
         <thead>
