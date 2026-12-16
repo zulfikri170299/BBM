@@ -86,6 +86,7 @@
 </head>
 
 <body>
+    @php $formatLiter = fn ($liter) => rtrim(rtrim(number_format($liter, 2, ',', '.'), '0'), ','); @endphp
     @include('components.pdf-header')
     <div class="header">
         <h1>REKAPAN PER 3 BULAN</h1>
@@ -120,14 +121,9 @@
         </thead>
         <tbody>
             @php
-                $sumPendapatan = [];
-                $sumPemakaian = [];
-                $sumSisa = [];
-                foreach ($allBbmTypes as $jenis) {
-                    $sumPendapatan[$jenis] = 0;
-                    $sumPemakaian[$jenis] = 0;
-                    $sumSisa[$jenis] = 0;
-                }
+                $sumPendapatan = $total['pendapatan'];
+                $sumPemakaian = $total['pemakaian'];
+                $sumSisa = $total['sisa'];
             @endphp
             @foreach($satkers as $satker)
                 <tr>
@@ -137,26 +133,23 @@
                     @foreach($allBbmTypes as $jenis)
                         @php
                             $valP = $pendapatan[$satker->id][$jenis] ?? 0;
-                            $sumPendapatan[$jenis] += $valP;
                         @endphp
-                        <td class="text-center">{{ rtrim(rtrim(number_format($valP, 2, ',', '.'), '0'), ',') }}</td>
+                        <td class="text-center">{{ $formatLiter($valP) }}</td>
                     @endforeach
 
                     @foreach($allBbmTypes as $jenis)
                         @php
                             $valM = $pemakaian[$satker->id][$jenis] ?? 0;
-                            $sumPemakaian[$jenis] += $valM;
                         @endphp
-                        <td class="text-center">{{ rtrim(rtrim(number_format($valM, 2, ',', '.'), '0'), ',') }}</td>
+                        <td class="text-center">{{ $formatLiter($valM) }}</td>
                     @endforeach
 
                     @foreach($allBbmTypes as $jenis)
                         @php
                             $sisa = $sisaBbm[$satker->id][$jenis] ?? 0;
-                            $sumSisa[$jenis] += $sisa;
                         @endphp
                         <td class="text-center font-bold {{ $sisa < 0 ? 'text-red' : '' }}">
-                            {{ rtrim(rtrim(number_format($sisa, 2, ',', '.'), '0'), ',') }}
+                            {{ $formatLiter($sisa) }}
                         </td>
                     @endforeach
                 </tr>
@@ -165,14 +158,14 @@
             <tr class="bg-gray">
                 <td colspan="2" class="text-center font-bold">TOTAL</td>
                 @foreach($allBbmTypes as $jenis)
-                    <td class="text-center font-bold">{{ number_format($sumPendapatan[$jenis], 0, ',', '.') }}</td>
+                    <td class="text-center font-bold">{{ $formatLiter($sumPendapatan[$jenis]) }}</td>
                 @endforeach
                 @foreach($allBbmTypes as $jenis)
-                    <td class="text-center font-bold">{{ number_format($sumPemakaian[$jenis], 0, ',', '.') }}</td>
+                    <td class="text-center font-bold">{{ $formatLiter($sumPemakaian[$jenis]) }}</td>
                 @endforeach
                 @foreach($allBbmTypes as $jenis)
                     <td class="text-center font-bold {{ $sumSisa[$jenis] < 0 ? 'text-red' : '' }}">
-                        {{ number_format($sumSisa[$jenis], 0, ',', '.') }}
+                        {{ $formatLiter($sumSisa[$jenis]) }}
                     </td>
                 @endforeach
             </tr>
@@ -181,6 +174,8 @@
 
     <div class="footer">
     </div>
+    <p>Pendapatan mencakup top-up otomatis (Rendis), impor, top-up manual, dan transfer masuk kendaraan maupun personel. Pemakaian mencakup pengisian, pengambilan BON, potong saldo, dan transfer keluar. Sisa saldo dihitung dari pendapatan dikurangi pemakaian pada periode yang sama.</p>
+
     @include('components.pdf-signature')
 </body>
 

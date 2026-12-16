@@ -7,9 +7,9 @@ use App\Models\RendisBbm;
 use App\Models\RendisKendaraan;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithCalculatedFormulas;
-use Exception;
 use App\Exceptions\ImportConflictException;
 
 class RendisBbmImport implements ToCollection, WithCalculatedFormulas
@@ -25,14 +25,15 @@ class RendisBbmImport implements ToCollection, WithCalculatedFormulas
     {
         // Pengecekan dasar struktur file
         if (count($rows) < 10) {
-            throw new Exception("Format Excel tidak valid. Pastikan Anda menggunakan Template yang benar.");
+            throw ValidationException::withMessages(['file_excel' => 'Format Excel tidak valid. Gunakan template Rendis.']);
         }
 
-        // Ambil data Umum dari baris yang ditentukan (indeks mulai 0)
-        // Row 3 (Index 2): Triwulan di B (1), Tahun di C (2)
-        // Row 3 (Index 2): Triwulan di B (1)
-        $triwulan = trim($rows[2][1] ?? '');
-        $tahun = date('Y');
+        $triwulan = strtoupper(trim($rows[2][1] ?? ''));
+        $tahun = trim($rows[2][3] ?? '');
+        if ($tahun === '') {
+            preg_match('/\bTAHUN\s+(\d{4})\b/i', (string) ($rows[0][0] ?? ''), $match);
+            $tahun = $match[1] ?? date('Y');
+        }
 
         // Row 6 (Index 5): Beli Ptx B (1), Hari B1 Staff I (8), Ops J (9)
         $pembelianPertamax = floatval($rows[5][1] ?? 0);
@@ -53,15 +54,17 @@ class RendisBbmImport implements ToCollection, WithCalculatedFormulas
         $b3Pim = 0;
 
         if (!in_array($triwulan, ['TW I', 'TW II', 'TW III', 'TW IV'])) {
-            throw new Exception("Triwulan tidak valid. Harus TW I / TW II / TW III / TW IV");
+            throw ValidationException::withMessages(['file_excel' => 'Triwulan tidak valid. Pilih TW I, TW II, TW III, atau TW IV di sel B3.']);
         }
-        if (!$tahun) {
-            throw new Exception("Tahun tidak boleh kosong.");
+        if (!preg_match('/^\d{4}$/', $tahun) || (int) $tahun < 1900 || (int) $tahun > 9998) {
+            throw ValidationException::withMessages(['file_excel' => 'Tahun Rendis pada sel D3 harus berupa angka empat digit.']);
         }
 
         DB::transaction(function () use ($triwulan, $tahun, $pembelianPertamax, $pembelianDex, $susut, $b1Ops, $b1Staff, $b1Pim, $b2Ops, $b2Staff, $b2Pim, $b3Ops, $b3Staff, $b3Pim, $rows) {
             // Cek jika rendis sudah ada, bisa dilewati atau dilempar error (karena harus unique per TW + Tahun)
-            $existing = RendisBbm::where('triwulan', $triwulan)->where('tahun', $tahun)->first();
+            $existing = RendisBbm::withoutGlobalScope('year_filter')
+                ->whereNull('satker_id')->where('triwulan', $triwulan)->where('tahun', $tahun)
+                ->latest('created_at')->orderByDesc('id')->first();
             if ($existing) {
                 if ($this->actionType === 'replace') {
                     // Hapus data lama beserta kendaraannya
@@ -182,6 +185,10 @@ class RendisBbmImport implements ToCollection, WithCalculatedFormulas
                     'created_at' => $now,
                     'updated_at' => $now,
                 ];
+            }
+
+            if ($bulkData === []) {
+                throw ValidationException::withMessages(['file_excel' => 'Tidak ada ID kendaraan yang cocok. Periksa kolom ID pada template.']);
             }
 
             if ($this->actionType === 'update') {

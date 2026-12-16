@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\PimpinanDashboardController;
 use App\Http\Controllers\ProfileController;
+use App\Services\InboxNotifikasi;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -88,14 +90,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/profile/location', [ProfileController::class, 'updateLocation'])->name('profile.location.update');
     Route::post('/profile/photo', [ProfileController::class, 'updatePhoto'])->name('profile.photo.update');
 
-    Route::post('/notifications/{id}/read', function ($id) {
-        auth()->user()->notifications()->findOrFail($id)->markAsRead();
-        return response()->json(['success' => true]);
-    })->name('notifications.read');
+    Route::post('/notifications/{id}/read', function (Request $request, InboxNotifikasi $inbox, string $id) {
+        return response()->json(['success' => true] + $inbox->markAsRead($request->user(), $id));
+    })->whereUuid('id')->name('notifications.read');
 
-    Route::post('/notifications/mark-all-read', function () {
-        auth()->user()->unreadNotifications()->update(['read_at' => now()]);
-        return response()->json(['success' => true]);
+    Route::post('/notifications/mark-all-read', function (Request $request, InboxNotifikasi $inbox) {
+        return response()->json(['success' => true] + $inbox->markAllAsRead($request->user()));
     })->name('notifications.markAllRead');
 
     // Filter Tahun Route
@@ -376,6 +376,9 @@ Route::middleware(['auth', 'role:admin_satker'])->prefix('satker')->name('satker
 
     Route::get('/riwayat/print', [\App\Http\Controllers\Satker\RiwayatController::class, 'print'])->name('riwayat.print');
     Route::get('/riwayat', [\App\Http\Controllers\Satker\RiwayatController::class, 'index'])->name('riwayat.index');
+    Route::get('/jumlah-pendapatan', [\App\Http\Controllers\Satker\JumlahPendapatanController::class, 'index'])->name('jumlah-pendapatan.index');
+    Route::get('/jumlah-pendapatan/tabel', [\App\Http\Controllers\Satker\JumlahPendapatanController::class, 'tabel'])->name('jumlah-pendapatan.tabel');
+    Route::get('/jumlah-pendapatan/print', [\App\Http\Controllers\Satker\JumlahPendapatanController::class, 'print'])->name('jumlah-pendapatan.print');
     Route::get('/laporan-hutang/print', [\App\Http\Controllers\Satker\LaporanHutangController::class, 'print'])->name('laporan-hutang.print');
     Route::get('/laporan-hutang', [\App\Http\Controllers\Satker\LaporanHutangController::class, 'index'])->name('laporan-hutang.index');
 

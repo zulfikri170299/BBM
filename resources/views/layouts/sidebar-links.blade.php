@@ -209,16 +209,6 @@
                         <div class="submenu-dot {{ request()->routeIs('admin.laporan-harian.*') ? 'active-dot' : '' }}"></div>
                         Laporan Harian
                     </a>
-                    <a href="{{ route('admin.laporan-triwulan.index') }}"
-                        class="group  flex items-center py-2 px-4 text-xs font-medium rounded-lg transition-all active:scale-[0.98] {{ request()->routeIs('admin.laporan-triwulan.*') ? 'text-brand-primary dark:text-white font-semibold bg-brand-primary/10 dark:bg-white/10' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 transition-colors' }}">
-                        <div class="submenu-dot {{ request()->routeIs('admin.laporan-triwulan.*') ? 'active-dot' : '' }}"></div>
-                        Laporan Per 3 Bulan
-                    </a>
-                    <a href="{{ route('admin.laporan-tahunan.index') }}"
-                        class="group  flex items-center py-2 px-4 text-xs font-medium rounded-lg transition-all active:scale-[0.98] {{ request()->routeIs('admin.laporan-tahunan.*') ? 'text-brand-primary dark:text-white font-semibold bg-brand-primary/10 dark:bg-white/10' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 transition-colors' }}">
-                        <div class="submenu-dot {{ request()->routeIs('admin.laporan-tahunan.*') ? 'active-dot' : '' }}"></div>
-                        Laporan Tahunan
-                    </a>
                     <a href="{{ route('admin.laporan-stok-bbm.index') }}"
                         class="group  flex items-center py-2 px-4 text-xs font-medium rounded-lg transition-all active:scale-[0.98] {{ request()->routeIs('admin.laporan-stok-bbm.*') ? 'text-brand-primary dark:text-white font-semibold bg-brand-primary/10 dark:bg-white/10' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 transition-colors' }}">
                         <div class="submenu-dot {{ request()->routeIs('admin.laporan-stok-bbm.*') ? 'active-dot' : '' }}"></div>
@@ -445,6 +435,11 @@
                 </button>
 
                 <div x-show="satkerReportsOpen" x-collapse style="display: none;" class="ml-9 submenu-line space-y-1 my-1">
+                    <a href="{{ route('satker.jumlah-pendapatan.index') }}"
+                        class="group flex items-center py-2 px-4 text-xs font-medium rounded-lg transition-all active:scale-[0.98] {{ request()->routeIs('satker.jumlah-pendapatan.*') ? 'text-brand-primary dark:text-white font-semibold bg-brand-primary/10 dark:bg-white/10' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5' }}">
+                        <div class="submenu-dot {{ request()->routeIs('satker.jumlah-pendapatan.*') ? 'active-dot' : '' }}"></div>
+                        Jumlah Pendapatan
+                    </a>
                     <a href="{{ route('satker.riwayat.index') }}"
                         class="group  flex items-center py-2 px-4 text-xs font-medium rounded-lg transition-all active:scale-[0.98] {{ request()->routeIs('satker.riwayat.*') ? 'text-brand-primary dark:text-white font-semibold bg-brand-primary/10 dark:bg-white/10' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 transition-colors' }}">
                         <div class="submenu-dot {{ request()->routeIs('satker.riwayat.*') ? 'active-dot' : '' }}"></div>
@@ -454,16 +449,6 @@
                         class="group  flex items-center py-2 px-4 text-xs font-medium rounded-lg transition-all active:scale-[0.98] {{ request()->routeIs('satker.laporan-hutang.*') ? 'text-brand-primary dark:text-white font-semibold bg-brand-primary/10 dark:bg-white/10' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 transition-colors' }}">
                         <div class="submenu-dot {{ request()->routeIs('satker.laporan-hutang.*') ? 'active-dot' : '' }}"></div>
                         Laporan Bayar Hutang
-                    </a>
-                    <a href="{{ route('satker.laporan-triwulan.index') }}"
-                        class="group  flex items-center py-2 px-4 text-xs font-medium rounded-lg transition-all active:scale-[0.98] {{ request()->routeIs('satker.laporan-triwulan.*') ? 'text-brand-primary dark:text-white font-semibold bg-brand-primary/10 dark:bg-white/10' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 transition-colors' }}">
-                        <div class="submenu-dot {{ request()->routeIs('satker.laporan-triwulan.*') ? 'active-dot' : '' }}"></div>
-                        Laporan Per 3 Bulan
-                    </a>
-                    <a href="{{ route('satker.laporan-tahunan.index') }}"
-                        class="group  flex items-center py-2 px-4 text-xs font-medium rounded-lg transition-all active:scale-[0.98] {{ request()->routeIs('satker.laporan-tahunan.*') ? 'text-brand-primary dark:text-white font-semibold bg-brand-primary/10 dark:bg-white/10' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 transition-colors' }}">
-                        <div class="submenu-dot {{ request()->routeIs('satker.laporan-tahunan.*') ? 'active-dot' : '' }}"></div>
-                        Laporan Tahunan
                     </a>
                     <a href="{{ route('satker.kendaraans.laporan-bulanan') }}"
                         class="group  flex items-center py-2 px-4 text-xs font-medium rounded-lg transition-all active:scale-[0.98] {{ request()->routeIs('satker.kendaraans.laporan-bulanan.*') ? 'text-brand-primary dark:text-white font-semibold bg-brand-primary/10 dark:bg-white/10' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 transition-colors' }}">

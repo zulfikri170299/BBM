@@ -39,39 +39,26 @@
         </button>
 
         <!-- Notifications -->
-        <div x-data="{ 
-            notificationsOpen: false, 
-            unreadCount: {{ auth()->user()->unreadNotifications()->count() }},
-            markAsRead(id) {
-                fetch(`/notifications/${id}/read`, {
-                    method: 'POST',
-                    headers: {
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json'
-                    }
-                }).then(response => {
-                    if (response.ok) {
-                        this.unreadCount = Math.max(0, this.unreadCount - 1);
-                        const el = document.getElementById(`notification-${id}`);
-                        if (el) el.remove();
-                    }
-                });
+        @php
+            $notificationInbox = app(\App\Services\InboxNotifikasi::class)->snapshot(auth()->user());
+        @endphp
+        <div x-data="{
+            notificationsOpen: false,
+            inbox: @js($notificationInbox),
+            get unreadCount() {
+                return this.inbox.count;
             },
-            markAllAsRead() {
-                fetch('{{ route('notifications.markAllRead') }}', {
+            async updateInbox(url) {
+                const response = await fetch(url, {
                     method: 'POST',
                     headers: {
                         'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                        'Content-Type': 'application/json',
                         'Accept': 'application/json'
                     }
-                }).then(response => {
-                    if (response.ok) {
-                        this.unreadCount = 0;
-                        this.notificationsOpen = false;
-                    }
                 });
+                if (response.ok) {
+                    this.inbox = await response.json();
+                }
             }
         }" class="relative">
             <button @click="notificationsOpen = !notificationsOpen" :aria-expanded="notificationsOpen" type="button" class="grid h-11 w-11 place-items-center sm:w-auto sm:-m-2.5 sm:p-2.5 text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-white transition-colors relative rounded-lg">
@@ -98,15 +85,15 @@
                             x-text="unreadCount + ' Baru'"></span>
                     </div>
                     <template x-if="unreadCount > 0">
-                        <button @click="markAllAsRead()" class="text-[10px] font-bold text-slate-500 hover:text-brand-primary transition">
+                        <button @click="updateInbox('{{ route('notifications.markAllRead') }}')" class="text-[10px] font-bold text-slate-500 hover:text-brand-primary transition">
                             Tandai Semua Dibaca
                         </button>
                     </template>
                 </div>
 
                 <div class="max-h-96 overflow-y-auto custom-scrollbar">
-                    @forelse(auth()->user()->unreadNotifications()->latest()->take(10)->get() as $notification)
-                        <div id="notification-{{ $notification->id }}"
+                    <template x-for="notification in inbox.items" :key="notification.id">
+                        <div
                             class="p-4 border-b border-slate-100 dark:border-white/5 hover:bg-slate-50 dark:hover:bg-white/5 transition-colors group relative">
                             <div class="flex gap-3">
                                 <div class="shrink-0 w-10 h-10 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 flex items-center justify-center">
@@ -117,15 +104,11 @@
                                     </svg>
                                 </div>
                                 <div class="flex-1 min-w-0">
-                                    <p class="text-sm font-bold text-slate-800 dark:text-slate-200">
-                                        {{ $notification->data['title'] }}
-                                    </p>
-                                    <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
-                                        {{ $notification->data['message'] }}
-                                    </p>
+                                    <p class="text-sm font-bold text-slate-800 dark:text-slate-200" x-text="notification.title"></p>
+                                    <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed" x-text="notification.message"></p>
                                     <div class="flex justify-between items-center mt-2">
-                                        <span class="text-[10px] font-medium text-slate-500">{{ $notification->created_at->diffForHumans() }}</span>
-                                        <button @click="markAsRead('{{ $notification->id }}')"
+                                        <span class="text-[10px] font-medium text-slate-500" x-text="notification.time"></span>
+                                        <button @click="updateInbox(notification.read_url)"
                                             class="text-[10px] font-bold text-brand-primary hover:text-white bg-brand-primary/10 hover:bg-brand-primary border border-brand-primary/20 px-2 py-1 rounded-lg transition-colors">
                                             Tandai Dibaca
                                         </button>
@@ -133,7 +116,8 @@
                                 </div>
                             </div>
                         </div>
-                    @empty
+                    </template>
+                    <template x-if="unreadCount === 0">
                         <div class="p-8 text-center">
                             <div class="w-16 h-16 bg-white dark:bg-slate-800 border border-slate-200 dark:border-white/5 text-slate-500 rounded-full flex items-center justify-center mx-auto mb-3 transition-colors">
                                 <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -144,12 +128,12 @@
                             </div>
                             <p class="text-sm font-medium text-slate-600 dark:text-slate-400">Tidak ada notifikasi baru</p>
                         </div>
-                    @endforelse
-                    @if(auth()->user()->unreadNotifications()->count() > 10)
+                    </template>
+                    <template x-if="unreadCount > 10">
                         <div class="p-2.5 text-center bg-slate-50 dark:bg-slate-800/50 border-t border-slate-100 dark:border-white/5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
                             Menampilkan 10 notifikasi terbaru
                         </div>
-                    @endif
+                    </template>
                 </div>
             </div>
         </div>

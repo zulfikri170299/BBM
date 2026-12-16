@@ -20,48 +20,48 @@
         LAPORAN BBM TAHUN {{ $year }}
     </div>
 
+    @php $formatLiter = fn ($liter) => rtrim(rtrim(number_format($liter, 2, ',', '.'), '0'), ','); @endphp
     <table>
         <thead>
             <tr>
                 <th rowspan="2" style="width: 5%;">NO</th>
                 <th rowspan="2" style="width: 25%;">SATKER</th>
-                <th colspan="2">PENDAPATAN</th>
-                <th colspan="2">PEMAKAIAN</th>
-                <th colspan="2">SISA PEMAKAIAN</th>
+                <th colspan="{{ count($allBbmTypes) }}">PENDAPATAN (L)</th>
+                <th colspan="{{ count($allBbmTypes) }}">PEMAKAIAN (L)</th>
+                <th colspan="{{ count($allBbmTypes) }}">SISA SALDO PERIODE (L)</th>
             </tr>
             <tr>
-                <th>PERTAMAX</th>
-                <th>PERTAMINA DEX</th>
-                <th>PERTAMAX</th>
-                <th>PERTAMINA DEX</th>
-                <th>PERTAMAX</th>
-                <th>PERTAMINA DEX</th>
+                @foreach($total as $volumes)
+                    @foreach($allBbmTypes as $jenis)
+                        <th>{{ strtoupper($jenis) }}</th>
+                    @endforeach
+                @endforeach
             </tr>
         </thead>
         <tbody>
-            @foreach($reportData as $index => $data)
-            <tr>
-                <td>{{ $index + 1 }}</td>
-                <td class="text-left">{{ $data['satker'] }}</td>
-                <td>{{ number_format($data['pendapatan_pertamax'], 0, ',', '.') }}</td>
-                <td>{{ number_format($data['pendapatan_dex'], 0, ',', '.') }}</td>
-                <td>{{ number_format($data['pemakaian_pertamax'], 0, ',', '.') }}</td>
-                <td>{{ number_format($data['pemakaian_dex'], 0, ',', '.') }}</td>
-                <td>{{ number_format($data['sisa_pertamax'], 0, ',', '.') }}</td>
-                <td>{{ number_format($data['sisa_dex'], 0, ',', '.') }}</td>
-            </tr>
+            @foreach($satkers as $satker)
+                <tr>
+                    <td>{{ $loop->iteration }}</td>
+                    <td class="text-left">{{ $satker->nama_satker }}</td>
+                    @foreach([$pendapatan, $pemakaian, $sisaBbm] as $volumes)
+                        @foreach($allBbmTypes as $jenis)
+                            <td>{{ $formatLiter($volumes[$satker->id][$jenis] ?? 0) }}</td>
+                        @endforeach
+                    @endforeach
+                </tr>
             @endforeach
             <tr class="font-bold">
                 <td colspan="2">TOTAL</td>
-                <td>{{ number_format($total['pendapatan_pertamax'], 0, ',', '.') }}</td>
-                <td>{{ number_format($total['pendapatan_dex'], 0, ',', '.') }}</td>
-                <td>{{ number_format($total['pemakaian_pertamax'], 0, ',', '.') }}</td>
-                <td>{{ number_format($total['pemakaian_dex'], 0, ',', '.') }}</td>
-                <td>{{ number_format($total['sisa_pertamax'], 0, ',', '.') }}</td>
-                <td>{{ number_format($total['sisa_dex'], 0, ',', '.') }}</td>
+                @foreach($total as $volumes)
+                    @foreach($allBbmTypes as $jenis)
+                        <td>{{ $formatLiter($volumes[$jenis]) }}</td>
+                    @endforeach
+                @endforeach
             </tr>
         </tbody>
     </table>
+
+    <p>Pendapatan mencakup top-up otomatis (Rendis), impor, top-up manual, dan transfer masuk kendaraan maupun personel. Pemakaian mencakup pengisian, pengambilan BON, potong saldo, dan transfer keluar. Sisa saldo dihitung dari pendapatan dikurangi pemakaian pada periode yang sama.</p>
 
     @include('components.pdf-signature')
 </body>

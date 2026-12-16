@@ -1,21 +1,9 @@
 <x-app-layout>
     @php
-        $sumPendapatan = [];
-        $sumPemakaian = [];
-        $sumSisa = [];
-        foreach ($allBbmTypes as $jenis) {
-            $sumPendapatan[$jenis] = 0;
-            $sumPemakaian[$jenis] = 0;
-            $sumSisa[$jenis] = 0;
-        }
-
-        foreach($satkers as $s) {
-            foreach($allBbmTypes as $jenis) {
-                $sumPendapatan[$jenis] += $pendapatan[$s->id][$jenis] ?? 0;
-                $sumPemakaian[$jenis] += $pemakaian[$s->id][$jenis] ?? 0;
-                $sumSisa[$jenis] += $sisaBbm[$s->id][$jenis] ?? 0;
-            }
-        }
+        $formatLiter = fn ($liter) => rtrim(rtrim(number_format($liter, 2, ',', '.'), '0'), ',');
+        $sumPendapatan = $total['pendapatan'];
+        $sumPemakaian = $total['pemakaian'];
+        $sumSisa = $total['sisa'];
 
         $grandPendapatan = array_sum($sumPendapatan);
         $grandPemakaian = array_sum($sumPemakaian);
@@ -47,7 +35,7 @@
 
             <!-- Export & Print Buttons -->
             <div class="flex items-center gap-2 w-full sm:w-auto">
-                <a href="{{ route('admin.laporan-triwulan.print', request()->query()) }}" target="_blank"
+                <a href="{{ route('admin.laporan-triwulan.print', ['tahun' => $tahun, 'triwulan' => $triwulan]) }}" target="_blank"
                     class="flex-1 sm:flex-initial inline-flex items-center justify-center px-3.5 py-2 sm:py-2.5 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white rounded-xl font-bold text-xs sm:text-sm shadow-md shadow-rose-600/20 transition-all duration-200 gap-1.5">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -55,7 +43,7 @@
                     </svg>
                     <span>Cetak PDF</span>
                 </a>
-                <a href="{{ route('admin.laporan-triwulan.export', request()->query()) }}"
+                <a href="{{ route('admin.laporan-triwulan.export', ['tahun' => $tahun, 'triwulan' => $triwulan]) }}"
                     class="flex-1 sm:flex-initial inline-flex items-center justify-center px-3.5 py-2 sm:py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white rounded-xl font-bold text-xs sm:text-sm shadow-md shadow-emerald-600/20 transition-all duration-200 gap-1.5">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -69,18 +57,14 @@
         <!-- Filter Card (1 Baris di Mobile, di Atas KPI Cards) -->
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-white/10 shadow-sm p-3 sm:p-4 relative z-30">
             @php
-                $currentYear = date('Y');
-                $tahunOptions = [];
-                for($i = $currentYear - 2; $i <= $currentYear + 1; $i++) {
-                    $tahunOptions[$i] = (string)$i;
-                }
+                $tahunOptions = $availableYears->mapWithKeys(fn ($year) => [$year => (string) $year])->all();
             @endphp
             <form action="{{ route('admin.laporan-triwulan.index') }}" method="GET" class="flex items-end gap-2 sm:gap-3">
                 <div class="w-24 sm:w-36 shrink-0 sm:flex-1">
                     <label class="block text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Tahun</label>
                     <x-filter-select 
                         name="tahun" 
-                        :value="request('tahun', date('Y'))" 
+                        :value="$tahun"
                         placeholder="Pilih Tahun" 
                         icon="calendar" 
                         :searchable="false" 
@@ -93,7 +77,7 @@
                     <label class="block text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Triwulan</label>
                     <x-filter-select 
                         name="triwulan" 
-                        :value="request('triwulan', 1)" 
+                        :value="$triwulan"
                         placeholder="Pilih Triwulan" 
                         icon="calendar" 
                         :searchable="false" 
@@ -135,7 +119,7 @@
                     </div>
                     <div class="mt-1.5 sm:mt-3 flex items-baseline gap-1">
                         <span class="text-sm sm:text-3xl font-black text-slate-900 dark:text-white tabular-nums">
-                            {{ number_format($grandPendapatan, 0, ',', '.') }}
+                            {{ $formatLiter($grandPendapatan) }}
                         </span>
                         <span class="text-[10px] sm:text-xs font-bold text-slate-400">L</span>
                     </div>
@@ -144,7 +128,7 @@
                 <!-- Sub details di mobile -->
                 <div class="mt-2 text-[9px] text-slate-400 sm:hidden flex flex-col gap-0.5 border-t border-slate-100 dark:border-white/5 pt-1.5">
                     @foreach($allBbmTypes as $jenis)
-                        <span class="truncate">{{ substr($jenis, 0, 3) }}: {{ number_format($sumPendapatan[$jenis] ?? 0, 0, ',', '.') }}L</span>
+                        <span class="truncate">{{ $jenis }}: {{ $formatLiter($sumPendapatan[$jenis] ?? 0) }}L</span>
                     @endforeach
                 </div>
 
@@ -153,7 +137,7 @@
                     @foreach($allBbmTypes as $jenis)
                         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                            {{ $jenis }}: {{ number_format($sumPendapatan[$jenis] ?? 0, 0, ',', '.') }} L
+                            {{ $jenis }}: {{ $formatLiter($sumPendapatan[$jenis] ?? 0) }} L
                         </span>
                     @endforeach
                 </div>
@@ -172,7 +156,7 @@
                     </div>
                     <div class="mt-1.5 sm:mt-3 flex items-baseline gap-1">
                         <span class="text-sm sm:text-3xl font-black text-slate-900 dark:text-white tabular-nums">
-                            {{ number_format($grandPemakaian, 0, ',', '.') }}
+                            {{ $formatLiter($grandPemakaian) }}
                         </span>
                         <span class="text-[10px] sm:text-xs font-bold text-slate-400">L</span>
                     </div>
@@ -181,7 +165,7 @@
                 <!-- Sub details di mobile -->
                 <div class="mt-2 text-[9px] text-slate-400 sm:hidden flex flex-col gap-0.5 border-t border-slate-100 dark:border-white/5 pt-1.5">
                     @foreach($allBbmTypes as $jenis)
-                        <span class="truncate">{{ substr($jenis, 0, 3) }}: {{ number_format($sumPemakaian[$jenis] ?? 0, 0, ',', '.') }}L</span>
+                        <span class="truncate">{{ $jenis }}: {{ $formatLiter($sumPemakaian[$jenis] ?? 0) }}L</span>
                     @endforeach
                 </div>
 
@@ -190,7 +174,7 @@
                     @foreach($allBbmTypes as $jenis)
                         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/20">
                             <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
-                            {{ $jenis }}: {{ number_format($sumPemakaian[$jenis] ?? 0, 0, ',', '.') }} L
+                            {{ $jenis }}: {{ $formatLiter($sumPemakaian[$jenis] ?? 0) }} L
                         </span>
                     @endforeach
                 </div>
@@ -200,7 +184,7 @@
             <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-white/10 p-2.5 sm:p-5 shadow-sm relative overflow-hidden group hover:border-purple-500/40 transition-all flex flex-col justify-between">
                 <div>
                     <div class="flex items-center justify-between">
-                        <span class="text-[10px] sm:text-xs font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wider truncate">Sisa BBM</span>
+                        <span class="text-[10px] sm:text-xs font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wider truncate">Sisa Periode</span>
                         <div class="hidden sm:flex w-8 h-8 rounded-xl {{ $grandSisa < 0 ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400' : 'bg-purple-500/10 text-purple-600 dark:text-purple-400' }} items-center justify-center">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -210,7 +194,7 @@
                     </div>
                     <div class="mt-1.5 sm:mt-3 flex items-baseline gap-1">
                         <span class="text-sm sm:text-3xl font-black tabular-nums {{ $grandSisa < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400' }}">
-                            {{ ($grandSisa >= 0 ? '+' : '') . number_format($grandSisa, 0, ',', '.') }}
+                            {{ ($grandSisa > 0 ? '+' : '') . $formatLiter($grandSisa) }}
                         </span>
                         <span class="text-[10px] sm:text-xs font-bold text-slate-400">L</span>
                     </div>
@@ -218,7 +202,7 @@
 
                 <!-- Sub details di mobile -->
                 <div class="mt-2 text-[9px] sm:hidden flex flex-col gap-0.5 border-t border-slate-100 dark:border-white/5 pt-1.5 font-bold {{ $grandSisa < 0 ? 'text-rose-500' : 'text-emerald-500' }}">
-                    <span>{{ $grandSisa < 0 ? 'Defisit' : 'Surplus' }}</span>
+                    <span>{{ $grandSisa < 0 ? 'Defisit' : ($grandSisa > 0 ? 'Surplus' : 'Seimbang') }}</span>
                 </div>
 
                 <!-- Pills di Desktop -->
@@ -227,7 +211,7 @@
                         @php $s = $sumSisa[$jenis] ?? 0; @endphp
                         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold {{ $s < 0 ? 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20' : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20' }} border">
                             <span class="w-1.5 h-1.5 rounded-full {{ $s < 0 ? 'bg-rose-500' : 'bg-emerald-500' }}"></span>
-                            {{ $jenis }}: {{ ($s >= 0 ? '+' : '') . number_format($s, 0, ',', '.') }} L
+                            {{ $jenis }}: {{ ($s > 0 ? '+' : '') . $formatLiter($s) }} L
                         </span>
                     @endforeach
                 </div>
@@ -352,7 +336,7 @@
                                     @endphp
                                     <td class="px-4 py-3.5 whitespace-nowrap text-center border-r border-slate-200 dark:border-white/10">
                                         <span class="font-mono font-bold text-sm text-slate-800 dark:text-slate-200 tabular-nums">
-                                            {{ rtrim(rtrim(number_format($valP, 2, ',', '.'), '0'), ',') }}
+                                            {{ $formatLiter($valP) }}
                                         </span>
                                         <span class="text-[10px] font-medium text-slate-400 ml-0.5">L</span>
                                     </td>
@@ -365,7 +349,7 @@
                                     @endphp
                                     <td class="px-4 py-3.5 whitespace-nowrap text-center border-r border-slate-200 dark:border-white/10">
                                         <span class="font-mono font-bold text-sm text-slate-800 dark:text-slate-200 tabular-nums">
-                                            {{ rtrim(rtrim(number_format($valM, 2, ',', '.'), '0'), ',') }}
+                                            {{ $formatLiter($valM) }}
                                         </span>
                                         <span class="text-[10px] font-medium text-slate-400 ml-0.5">L</span>
                                     </td>
@@ -382,14 +366,14 @@
                                                 <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
                                                 </svg>
-                                                {{ rtrim(rtrim(number_format($sisa, 2, ',', '.'), '0'), ',') }} L
+                                                {{ $formatLiter($sisa) }} L
                                             </span>
                                         @else
                                             <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-black font-mono bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 tabular-nums">
                                                 <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
                                                 </svg>
-                                                +{{ rtrim(rtrim(number_format($sisa, 2, ',', '.'), '0'), ',') }} L
+                                                +{{ $formatLiter($sisa) }} L
                                             </span>
                                         @endif
                                     </td>
@@ -405,12 +389,12 @@
                             </td>
                             @foreach($allBbmTypes as $jenis)
                                 <td class="px-4 py-4 whitespace-nowrap text-center text-sm font-black font-mono text-emerald-700 dark:text-emerald-400 border-r border-slate-200 dark:border-white/10 tabular-nums">
-                                    {{ number_format($sumPendapatan[$jenis], 0, ',', '.') }} L
+                                    {{ $formatLiter($sumPendapatan[$jenis]) }} L
                                 </td>
                             @endforeach
                             @foreach($allBbmTypes as $jenis)
                                 <td class="px-4 py-4 whitespace-nowrap text-center text-sm font-black font-mono text-blue-700 dark:text-blue-400 border-r border-slate-200 dark:border-white/10 tabular-nums">
-                                    {{ number_format($sumPemakaian[$jenis], 0, ',', '.') }} L
+                                    {{ $formatLiter($sumPemakaian[$jenis]) }} L
                                 </td>
                             @endforeach
                             @foreach($allBbmTypes as $jenis)
@@ -421,14 +405,14 @@
                                             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
                                             </svg>
-                                            {{ number_format($totalS, 0, ',', '.') }} L
+                                            {{ $formatLiter($totalS) }} L
                                         </span>
                                     @else
                                         <span class="inline-flex items-center gap-1 px-3 py-1 rounded-xl text-xs font-black font-mono bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 tabular-nums">
                                             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
                                             </svg>
-                                            +{{ number_format($totalS, 0, ',', '.') }} L
+                                            +{{ $formatLiter($totalS) }} L
                                         </span>
                                     @endif
                                 </td>
@@ -444,7 +428,7 @@
                     <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    <span><strong>Keterangan:</strong> Nilai minus berwarna merah (-) menandakan volume pemakaian melebihi jumlah pendapatan BBM pada triwulan ini.</span>
+                    <span><strong>Keterangan:</strong> Pendapatan mencakup top-up otomatis (Rendis), impor, top-up manual, dan transfer masuk kendaraan maupun personel. Pemakaian mencakup pengisian, pengambilan BON, potong saldo, dan transfer keluar. Sisa saldo dihitung dari pendapatan dikurangi pemakaian pada periode yang sama.</span>
                 </div>
                 <div class="text-[11px] font-semibold text-slate-400">
                     Periode: {{ $periodeLabel }}

@@ -1,24 +1,9 @@
 <x-app-layout>
     @php
-        $total_pendapatan_pertamax = 0;
-        $total_pendapatan_dex = 0;
-        $total_pemakaian_pertamax = 0;
-        $total_pemakaian_dex = 0;
-        $total_sisa_pertamax = 0;
-        $total_sisa_dex = 0;
-
-        foreach ($reportData as $data) {
-            $total_pendapatan_pertamax += $data['pendapatan_pertamax'];
-            $total_pendapatan_dex += $data['pendapatan_dex'];
-            $total_pemakaian_pertamax += $data['pemakaian_pertamax'];
-            $total_pemakaian_dex += $data['pemakaian_dex'];
-            $total_sisa_pertamax += $data['sisa_pertamax'];
-            $total_sisa_dex += $data['sisa_dex'];
-        }
-
-        $grandPendapatan = $total_pendapatan_pertamax + $total_pendapatan_dex;
-        $grandPemakaian = $total_pemakaian_pertamax + $total_pemakaian_dex;
-        $grandSisa = $total_sisa_pertamax + $total_sisa_dex;
+        $formatLiter = fn ($liter) => rtrim(rtrim(number_format($liter, 2, ',', '.'), '0'), ',');
+        $grandPendapatan = array_sum($total['pendapatan']);
+        $grandPemakaian = array_sum($total['pemakaian']);
+        $grandSaldo = array_sum($total['sisa']);
     @endphp
 
     <div class="p-3.5 sm:p-6 lg:p-8 space-y-3.5 sm:space-y-6">
@@ -39,7 +24,7 @@
                         </span>
                     </div>
                     <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                        Rekapitulasi total pendapatan, pemakaian, dan sisa saldo BBM tahunan Satker Anda.
+                        Rekapitulasi total pendapatan, pemakaian, dan sisa saldo Satker Anda.
                     </p>
                 </div>
             </div>
@@ -107,7 +92,7 @@
                     </div>
                     <div class="mt-1.5 sm:mt-3 flex items-baseline gap-1">
                         <span class="text-sm sm:text-3xl font-black text-slate-900 dark:text-white tabular-nums">
-                            {{ number_format($grandPendapatan, 0, ',', '.') }}
+                            {{ $formatLiter($grandPendapatan) }}
                         </span>
                         <span class="text-[10px] sm:text-xs font-bold text-slate-400">L</span>
                     </div>
@@ -115,20 +100,19 @@
 
                 <!-- Sub details di mobile -->
                 <div class="mt-2 text-[9px] text-slate-400 sm:hidden flex flex-col gap-0.5 border-t border-slate-100 dark:border-white/5 pt-1.5">
-                    <span class="truncate">Ptx: {{ number_format($total_pendapatan_pertamax, 0, ',', '.') }}L</span>
-                    <span class="truncate">Dex: {{ number_format($total_pendapatan_dex, 0, ',', '.') }}L</span>
+                    @foreach($allBbmTypes as $jenis)
+                        <span>{{ $jenis }}: {{ $formatLiter($total['pendapatan'][$jenis]) }} L</span>
+                    @endforeach
                 </div>
 
                 <!-- Pills di Desktop -->
                 <div class="hidden sm:flex mt-3.5 pt-3 border-t border-slate-100 dark:border-white/5 flex-wrap gap-1.5">
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                    @foreach($allBbmTypes as $jenis)
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                        Pertamax: {{ number_format($total_pendapatan_pertamax, 0, ',', '.') }} L
-                    </span>
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                        Dex: {{ number_format($total_pendapatan_dex, 0, ',', '.') }} L
-                    </span>
+                            {{ $jenis }}: {{ $formatLiter($total['pendapatan'][$jenis]) }} L
+                        </span>
+                    @endforeach
                 </div>
             </div>
 
@@ -145,7 +129,7 @@
                     </div>
                     <div class="mt-1.5 sm:mt-3 flex items-baseline gap-1">
                         <span class="text-sm sm:text-3xl font-black text-slate-900 dark:text-white tabular-nums">
-                            {{ number_format($grandPemakaian, 0, ',', '.') }}
+                            {{ $formatLiter($grandPemakaian) }}
                         </span>
                         <span class="text-[10px] sm:text-xs font-bold text-slate-400">L</span>
                     </div>
@@ -153,29 +137,28 @@
 
                 <!-- Sub details di mobile -->
                 <div class="mt-2 text-[9px] text-slate-400 sm:hidden flex flex-col gap-0.5 border-t border-slate-100 dark:border-white/5 pt-1.5">
-                    <span class="truncate">Ptx: {{ number_format($total_pemakaian_pertamax, 0, ',', '.') }}L</span>
-                    <span class="truncate">Dex: {{ number_format($total_pemakaian_dex, 0, ',', '.') }}L</span>
+                    @foreach($allBbmTypes as $jenis)
+                        <span>{{ $jenis }}: {{ $formatLiter($total['pemakaian'][$jenis]) }} L</span>
+                    @endforeach
                 </div>
 
                 <!-- Pills di Desktop -->
                 <div class="hidden sm:flex mt-3.5 pt-3 border-t border-slate-100 dark:border-white/5 flex-wrap gap-1.5">
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/20">
+                    @foreach($allBbmTypes as $jenis)
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/20">
                         <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
-                        Pertamax: {{ number_format($total_pemakaian_pertamax, 0, ',', '.') }} L
-                    </span>
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/20">
-                        <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
-                        Dex: {{ number_format($total_pemakaian_dex, 0, ',', '.') }} L
-                    </span>
+                            {{ $jenis }}: {{ $formatLiter($total['pemakaian'][$jenis]) }} L
+                        </span>
+                    @endforeach
                 </div>
             </div>
 
-            <!-- Card 3: Sisa Pemakaian -->
+            <!-- Card 3: Sisa Saldo Periode -->
             <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-white/10 p-2.5 sm:p-5 shadow-sm relative overflow-hidden group hover:border-purple-500/40 transition-all flex flex-col justify-between">
                 <div>
                     <div class="flex items-center justify-between">
-                        <span class="text-[10px] sm:text-xs font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wider truncate">Sisa BBM</span>
-                        <div class="hidden sm:flex w-8 h-8 rounded-xl {{ $grandSisa < 0 ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400' : 'bg-purple-500/10 text-purple-600 dark:text-purple-400' }} items-center justify-center">
+                        <span class="text-[10px] sm:text-xs font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wider">Sisa Saldo Periode</span>
+                        <div class="hidden sm:flex w-8 h-8 rounded-xl {{ $grandSaldo < 0 ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400' : 'bg-purple-500/10 text-purple-600 dark:text-purple-400' }} items-center justify-center">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2" />
@@ -183,28 +166,28 @@
                         </div>
                     </div>
                     <div class="mt-1.5 sm:mt-3 flex items-baseline gap-1">
-                        <span class="text-sm sm:text-3xl font-black tabular-nums {{ $grandSisa < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400' }}">
-                            {{ ($grandSisa >= 0 ? '+' : '') . number_format($grandSisa, 0, ',', '.') }}
+                        <span class="text-sm sm:text-3xl font-black tabular-nums {{ $grandSaldo < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400' }}">
+                            {{ $formatLiter($grandSaldo) }}
                         </span>
                         <span class="text-[10px] sm:text-xs font-bold text-slate-400">L</span>
                     </div>
                 </div>
 
                 <!-- Sub details di mobile -->
-                <div class="mt-2 text-[9px] sm:hidden flex flex-col gap-0.5 border-t border-slate-100 dark:border-white/5 pt-1.5 font-bold {{ $grandSisa < 0 ? 'text-rose-500' : 'text-emerald-500' }}">
-                    <span>{{ $grandSisa < 0 ? 'Defisit' : 'Surplus' }}</span>
+                <div class="mt-2 text-[9px] text-slate-400 sm:hidden flex flex-col gap-0.5 border-t border-slate-100 dark:border-white/5 pt-1.5">
+                    @foreach($allBbmTypes as $jenis)
+                        <span>{{ $jenis }}: {{ $formatLiter($total['sisa'][$jenis]) }} L</span>
+                    @endforeach
                 </div>
 
                 <!-- Pills di Desktop -->
                 <div class="hidden sm:flex mt-3.5 pt-3 border-t border-slate-100 dark:border-white/5 flex-wrap gap-1.5">
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold {{ $total_sisa_pertamax < 0 ? 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20' : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20' }} border">
-                        <span class="w-1.5 h-1.5 rounded-full {{ $total_sisa_pertamax < 0 ? 'bg-rose-500' : 'bg-emerald-500' }}"></span>
-                        Pertamax: {{ ($total_sisa_pertamax >= 0 ? '+' : '') . number_format($total_sisa_pertamax, 0, ',', '.') }} L
-                    </span>
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold {{ $total_sisa_dex < 0 ? 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20' : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20' }} border">
-                        <span class="w-1.5 h-1.5 rounded-full {{ $total_sisa_dex < 0 ? 'bg-rose-500' : 'bg-emerald-500' }}"></span>
-                        Dex: {{ ($total_sisa_dex >= 0 ? '+' : '') . number_format($total_sisa_dex, 0, ',', '.') }} L
-                    </span>
+                    @foreach($allBbmTypes as $jenis)
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold {{ $total['sisa'][$jenis] < 0 ? 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20' : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20' }} border">
+                        <span class="w-1.5 h-1.5 rounded-full {{ $total['sisa'][$jenis] < 0 ? 'bg-rose-500' : 'bg-emerald-500' }}"></span>
+                            {{ $jenis }}: {{ $formatLiter($total['sisa'][$jenis]) }} L
+                        </span>
+                    @endforeach
                 </div>
             </div>
         </div>
@@ -252,7 +235,7 @@
                                 class="px-5 py-3.5 bg-slate-50/80 dark:bg-slate-800/50 text-slate-600 dark:text-slate-300 font-black uppercase tracking-wider text-[11px] align-middle border-r border-slate-200 dark:border-white/10">
                                 SATKER
                             </th>
-                            <th colspan="2"
+                            <th colspan="{{ count($allBbmTypes) }}"
                                 class="px-4 py-2.5 text-center font-black uppercase tracking-wider text-[11px] bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-r border-slate-200 dark:border-white/10">
                                 <span class="inline-flex items-center gap-1.5">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -261,7 +244,7 @@
                                     JUMLAH PENDAPATAN (L)
                                 </span>
                             </th>
-                            <th colspan="2"
+                            <th colspan="{{ count($allBbmTypes) }}"
                                 class="px-4 py-2.5 text-center font-black uppercase tracking-wider text-[11px] bg-blue-500/10 text-blue-700 dark:text-blue-400 border-r border-slate-200 dark:border-white/10">
                                 <span class="inline-flex items-center gap-1.5">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -270,133 +253,68 @@
                                     PEMAKAIAN (L)
                                 </span>
                             </th>
-                            <th colspan="2"
+                            <th colspan="{{ count($allBbmTypes) }}"
                                 class="px-4 py-2.5 text-center font-black uppercase tracking-wider text-[11px] bg-purple-500/10 text-purple-700 dark:text-purple-400">
                                 <span class="inline-flex items-center gap-1.5">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2" />
                                     </svg>
-                                    SISA PEMAKAIAN (L)
+                                    SISA SALDO PERIODE (L)
                                 </span>
                             </th>
                         </tr>
                         <!-- Header Level 2: BBM Types -->
                         <tr class="border-b border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-slate-800/30">
-                            <th class="px-4 py-2.5 text-center text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 border-r border-slate-200 dark:border-white/10 whitespace-nowrap">
-                                PERTAMAX
-                            </th>
-                            <th class="px-4 py-2.5 text-center text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 border-r border-slate-200 dark:border-white/10 whitespace-nowrap">
-                                PERTAMINA DEX
-                            </th>
-                            <th class="px-4 py-2.5 text-center text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 border-r border-slate-200 dark:border-white/10 whitespace-nowrap">
-                                PERTAMAX
-                            </th>
-                            <th class="px-4 py-2.5 text-center text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 border-r border-slate-200 dark:border-white/10 whitespace-nowrap">
-                                PERTAMINA DEX
-                            </th>
-                            <th class="px-4 py-2.5 text-center text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 border-r border-slate-200 dark:border-white/10 whitespace-nowrap">
-                                PERTAMAX
-                            </th>
-                            <th class="px-4 py-2.5 text-center text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                                PERTAMINA DEX
-                            </th>
+                            @foreach($total as $volumes)
+                                @foreach($allBbmTypes as $jenis)
+                                    <th class="px-4 py-2.5 text-center text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 border-r border-slate-200 dark:border-white/10 whitespace-nowrap">
+                                        {{ $jenis }}
+                                    </th>
+                                @endforeach
+                            @endforeach
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 dark:divide-white/5 bg-white dark:bg-slate-900">
-                        @forelse($reportData as $index => $data)
+                        @forelse($satkers as $satker)
                             <tr class="hover:bg-slate-50/50 dark:hover:bg-white/[0.02] transition-colors">
                                 <!-- No -->
                                 <td class="px-3 py-3.5 whitespace-nowrap text-center font-mono font-bold text-slate-500 dark:text-slate-400 border-r border-slate-200 dark:border-white/10">
-                                    {{ $index + 1 }}
+                                    {{ $loop->iteration }}
                                 </td>
 
                                 <!-- Satker Column with Avatar -->
                                 <td class="px-5 py-3.5 whitespace-nowrap border-r border-slate-200 dark:border-white/10">
                                     <div class="flex items-center gap-3">
                                         <div class="w-8 h-8 rounded-xl bg-brand-primary/10 text-brand-primary dark:bg-white/10 dark:text-white flex items-center justify-center font-black text-xs shrink-0">
-                                            {{ substr(trim($data['satker']), 0, 2) }}
+                                            {{ substr(trim($satker->nama_satker), 0, 2) }}
                                         </div>
                                         <div>
                                             <div class="font-bold text-slate-800 dark:text-white text-xs sm:text-sm">
-                                                {{ strtoupper($data['satker']) }}
+                                                {{ strtoupper($satker->nama_satker) }}
                                             </div>
                                         </div>
                                     </div>
                                 </td>
 
-                                <!-- Pendapatan Pertamax -->
-                                <td class="px-4 py-3.5 whitespace-nowrap text-center border-r border-slate-200 dark:border-white/10">
-                                    <span class="font-mono font-bold text-sm text-slate-800 dark:text-slate-200 tabular-nums">
-                                        {{ number_format($data['pendapatan_pertamax'], 0, ',', '.') }}
-                                    </span>
-                                    <span class="text-[10px] font-medium text-slate-400 ml-0.5">L</span>
-                                </td>
-
-                                <!-- Pendapatan Dex -->
-                                <td class="px-4 py-3.5 whitespace-nowrap text-center border-r border-slate-200 dark:border-white/10">
-                                    <span class="font-mono font-bold text-sm text-slate-800 dark:text-slate-200 tabular-nums">
-                                        {{ number_format($data['pendapatan_dex'], 0, ',', '.') }}
-                                    </span>
-                                    <span class="text-[10px] font-medium text-slate-400 ml-0.5">L</span>
-                                </td>
-
-                                <!-- Pemakaian Pertamax -->
-                                <td class="px-4 py-3.5 whitespace-nowrap text-center border-r border-slate-200 dark:border-white/10">
-                                    <span class="font-mono font-bold text-sm text-slate-800 dark:text-slate-200 tabular-nums">
-                                        {{ number_format($data['pemakaian_pertamax'], 0, ',', '.') }}
-                                    </span>
-                                    <span class="text-[10px] font-medium text-slate-400 ml-0.5">L</span>
-                                </td>
-
-                                <!-- Pemakaian Dex -->
-                                <td class="px-4 py-3.5 whitespace-nowrap text-center border-r border-slate-200 dark:border-white/10">
-                                    <span class="font-mono font-bold text-sm text-slate-800 dark:text-slate-200 tabular-nums">
-                                        {{ number_format($data['pemakaian_dex'], 0, ',', '.') }}
-                                    </span>
-                                    <span class="text-[10px] font-medium text-slate-400 ml-0.5">L</span>
-                                </td>
-
-                                <!-- Sisa Pertamax -->
-                                <td class="px-4 py-3.5 whitespace-nowrap text-center border-r border-slate-200 dark:border-white/10">
-                                    @if($data['sisa_pertamax'] < 0)
-                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-black font-mono bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 tabular-nums">
-                                            <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-                                            </svg>
-                                            {{ number_format($data['sisa_pertamax'], 0, ',', '.') }} L
-                                        </span>
-                                    @else
-                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-black font-mono bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 tabular-nums">
-                                            <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
-                                            </svg>
-                                            +{{ number_format($data['sisa_pertamax'], 0, ',', '.') }} L
-                                        </span>
-                                    @endif
-                                </td>
-
-                                <!-- Sisa Dex -->
-                                <td class="px-4 py-3.5 whitespace-nowrap text-center">
-                                    @if($data['sisa_dex'] < 0)
-                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-black font-mono bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 tabular-nums">
-                                            <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-                                            </svg>
-                                            {{ number_format($data['sisa_dex'], 0, ',', '.') }} L
-                                        </span>
-                                    @else
-                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-black font-mono bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 tabular-nums">
-                                            <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
-                                            </svg>
-                                            +{{ number_format($data['sisa_dex'], 0, ',', '.') }} L
-                                        </span>
-                                    @endif
-                                </td>
+                                @foreach([$pendapatan, $pemakaian] as $volumes)
+                                    @foreach($allBbmTypes as $jenis)
+                                        <td class="px-4 py-3.5 whitespace-nowrap text-center border-r border-slate-200 dark:border-white/10">
+                                            <span class="font-mono font-bold text-sm text-slate-800 dark:text-slate-200 tabular-nums">
+                                                {{ $formatLiter($volumes[$satker->id][$jenis] ?? 0) }}
+                                            </span>
+                                            <span class="text-[10px] font-medium text-slate-400 ml-0.5">L</span>
+                                        </td>
+                                    @endforeach
+                                @endforeach
+                                @foreach($allBbmTypes as $jenis)
+                                    <td class="px-4 py-3.5 whitespace-nowrap text-center font-mono font-bold text-sm text-purple-700 dark:text-purple-300 tabular-nums border-r border-slate-200 dark:border-white/10">
+                                        {{ $formatLiter($sisaBbm[$satker->id][$jenis] ?? 0) }} L
+                                    </td>
+                                @endforeach
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="px-6 py-12 text-center">
+                                <td colspan="{{ 2 + 3 * count($allBbmTypes) }}" class="px-6 py-12 text-center">
                                     <div class="flex flex-col items-center justify-center">
                                         <div class="w-12 h-12 bg-slate-100 dark:bg-slate-800 text-slate-400 rounded-2xl flex items-center justify-center mb-3">
                                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -418,7 +336,7 @@
                     <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    <span><strong>Keterangan:</strong> Nilai minus berwarna merah (-) menandakan volume pemakaian melebihi jumlah pendapatan BBM pada tahun ini.</span>
+                    <span><strong>Keterangan:</strong> Pendapatan mencakup top-up otomatis (Rendis), impor, top-up manual, dan transfer masuk kendaraan maupun personel. Pemakaian mencakup pengisian, pengambilan BON, potong saldo, dan transfer keluar. Sisa saldo dihitung dari pendapatan dikurangi pemakaian pada periode yang sama.</span>
                 </div>
                 <div class="text-[11px] font-semibold text-slate-400">
                     Tahun Anggaran: {{ $year }}

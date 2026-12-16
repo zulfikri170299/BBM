@@ -117,6 +117,7 @@
                             @foreach($items as $idx => $rk)
                                 @php
                                     $k = $rk->kendaraan;
+                                    $indeks = $rk->indeksPerBulan();
                                     $isPertamax = $rk->jenis_bbm === 'pertamax';
                                     if ($isPertamax) {
                                         $subPertamax[0] += $rk->bulan1_total;
@@ -133,13 +134,13 @@
                                     <td class="border border-gray-400 dark:border-gray-600 px-2 py-1 whitespace-nowrap">{{ $rk->uraian ?? $k->kategori_kendaraan ?? 'Operasional' }}</td>
                                     <td class="border border-gray-400 dark:border-gray-600 px-2 py-1">{{ $k->jenis_kendaraan ?? '-' }}</td>
                                     <td class="border border-gray-400 dark:border-gray-600 px-2 py-1 text-center font-semibold">{{ $k->no_polisi ?? '-' }}</td>
-                                    <td class="border border-gray-400 dark:border-gray-600 px-2 py-1 text-center text-gray-500">{{ $rk->liter_per_hari }} x {{ $rk->bulan1_total > 0 ? round($rk->bulan1_total / max($rk->liter_per_hari, 1)) : 0 }}</td>
+                                    <td class="border border-gray-400 dark:border-gray-600 px-2 py-1 text-center text-gray-500">{{ $indeks[0]['liter'] }} x {{ $indeks[0]['hari'] }}</td>
                                     <td class="border border-gray-400 dark:border-gray-600 px-2 py-1 text-center font-semibold text-blue-600 dark:text-blue-400">{{ $isPertamax && $rk->bulan1_total > 0 ? number_format($rk->bulan1_total, 0, ',', '.') : '' }}</td>
                                     <td class="border border-gray-400 dark:border-gray-600 px-2 py-1 text-center font-semibold text-emerald-600 dark:text-emerald-400">{{ !$isPertamax && $rk->bulan1_total > 0 ? number_format($rk->bulan1_total, 0, ',', '.') : '' }}</td>
-                                    <td class="border border-gray-400 dark:border-gray-600 px-2 py-1 text-center text-gray-500">{{ $rk->liter_per_hari_b2 }} x {{ $rk->bulan2_total > 0 ? round($rk->bulan2_total / max($rk->liter_per_hari_b2, 1)) : 0 }}</td>
+                                    <td class="border border-gray-400 dark:border-gray-600 px-2 py-1 text-center text-gray-500">{{ $indeks[1]['liter'] }} x {{ $indeks[1]['hari'] }}</td>
                                     <td class="border border-gray-400 dark:border-gray-600 px-2 py-1 text-center font-semibold text-blue-600 dark:text-blue-400">{{ $isPertamax && $rk->bulan2_total > 0 ? number_format($rk->bulan2_total, 0, ',', '.') : '' }}</td>
                                     <td class="border border-gray-400 dark:border-gray-600 px-2 py-1 text-center font-semibold text-emerald-600 dark:text-emerald-400">{{ !$isPertamax && $rk->bulan2_total > 0 ? number_format($rk->bulan2_total, 0, ',', '.') : '' }}</td>
-                                    <td class="border border-gray-400 dark:border-gray-600 px-2 py-1 text-center text-gray-500">{{ $rk->liter_per_hari_b3 }} x {{ $rk->bulan3_total > 0 ? round($rk->bulan3_total / max($rk->liter_per_hari_b3, 1)) : 0 }}</td>
+                                    <td class="border border-gray-400 dark:border-gray-600 px-2 py-1 text-center text-gray-500">{{ $indeks[2]['liter'] }} x {{ $indeks[2]['hari'] }}</td>
                                     <td class="border border-gray-400 dark:border-gray-600 px-2 py-1 text-center font-semibold text-blue-600 dark:text-blue-400">{{ $isPertamax && $rk->bulan3_total > 0 ? number_format($rk->bulan3_total, 0, ',', '.') : '' }}</td>
                                     <td class="border border-gray-400 dark:border-gray-600 px-2 py-1 text-center font-semibold text-emerald-600 dark:text-emerald-400">{{ !$isPertamax && $rk->bulan3_total > 0 ? number_format($rk->bulan3_total, 0, ',', '.') : '' }}</td>
                                 </tr>

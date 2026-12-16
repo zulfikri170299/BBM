@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Laporan Triwulan - {{ $satker->nama_satker }}</title>
+    <title>Laporan Triwulan - {{ $satkerName }}</title>
     <style>
         @page {
             margin: 1cm;
@@ -61,6 +61,7 @@
     </style>
 </head>
 <body>
+    @php $formatLiter = fn ($liter) => rtrim(rtrim(number_format($liter, 2, ',', '.'), '0'), ','); @endphp
     @include('components.pdf-header')
 
     <div class="header">
@@ -90,22 +91,24 @@
         </thead>
         <tbody>
             <tr>
-                <td class="text-left font-bold">{{ strtoupper($satker->nama_satker) }}</td>
+                <td class="text-left font-bold">{{ strtoupper($satkerName) }}</td>
                 @foreach($allBbmTypes as $jenis)
-                    <td>{{ number_format($pendapatan[$jenis] ?? 0, 0, ',', '.') }}</td>
+                    <td>{{ $formatLiter($pendapatan[$jenis] ?? 0) }}</td>
                 @endforeach
                 @foreach($allBbmTypes as $jenis)
-                    <td>{{ number_format($pemakaian[$jenis] ?? 0, 0, ',', '.') }}</td>
+                    <td>{{ $formatLiter($pemakaian[$jenis] ?? 0) }}</td>
                 @endforeach
                 @foreach($allBbmTypes as $jenis)
                     @php
                         $sisa = $sisaBbm[$jenis] ?? 0;
                     @endphp
-                    <td class="font-bold">{{ rtrim(rtrim(number_format($sisa, 2, ',', '.'), '0'), ',') }}</td>
+                    <td class="font-bold">{{ $formatLiter($sisa) }}</td>
                 @endforeach
             </tr>
         </tbody>
     </table>
+
+    <p>Pendapatan mencakup top-up otomatis (Rendis), impor, top-up manual, dan transfer masuk kendaraan maupun personel. Pemakaian mencakup pengisian, pengambilan BON, potong saldo, dan transfer keluar. Sisa saldo dihitung dari pendapatan dikurangi pemakaian pada periode yang sama.</p>
 
     @include('components.pdf-signature')
 </body>

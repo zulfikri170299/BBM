@@ -1,13 +1,15 @@
 <table>
     <thead>
         <tr>
-            <th colspan="18" style="font-weight: bold; text-align: center; font-size: 14px;">=CONCATENATE("RENDIS BBM ", B3, " TAHUN {{ date('Y') }}")</th>
+            <th colspan="18" style="font-weight: bold; text-align: center; font-size: 14px;">=CONCATENATE("RENDIS BBM ", B3, " TAHUN ", D3)</th>
         </tr>
         <tr><th colspan="18"></th></tr>
         <tr>
             <th style="font-weight: bold; background-color: #ff0000;">Triwulan</th>
             <th style="font-weight: bold; background-color: #ff0000;">TW I</th>
-            <th colspan="16"></th>
+            <th style="font-weight: bold;">Tahun</th>
+            <th>{{ date('Y') }}</th>
+            <th colspan="14"></th>
         </tr>
         <tr><th colspan="18"></th></tr>
         <tr>

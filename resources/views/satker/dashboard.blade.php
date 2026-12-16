@@ -275,8 +275,8 @@
                     </div>
 
                     {{-- Modern Donut Chart Container --}}
-                    <div class="w-full flex items-center justify-center py-0.5 sm:py-2 relative">
-                        <div id="fuelDonutChart" class="w-full max-w-[150px] sm:max-w-[210px] min-h-[130px] sm:min-h-[165px]"></div>
+                    <div class="w-full flex items-center justify-center py-0.5 sm:py-1 relative">
+                        <div id="fuelDonutChart" class="w-full max-w-[112px] sm:max-w-[144px] min-h-[108px] sm:min-h-[136px]"></div>
                     </div>
                 </div>
 
@@ -337,8 +337,8 @@
                     </div>
 
                     {{-- Modern Donut Chart Container --}}
-                    <div class="w-full flex items-center justify-center py-0.5 sm:py-2 relative">
-                        <div id="satkerFleetDonutChart" class="w-full max-w-[150px] sm:max-w-[210px] min-h-[130px] sm:min-h-[165px]"></div>
+                    <div class="w-full flex items-center justify-center py-0.5 sm:py-1 relative">
+                        <div id="satkerFleetDonutChart" class="w-full max-w-[112px] sm:max-w-[144px] min-h-[108px] sm:min-h-[136px]"></div>
                     </div>
                 </div>
 
@@ -797,7 +797,7 @@
                 var fuelOptions = {
                     chart: {
                         type: 'donut',
-                        height: isMobile ? 135 : 180,
+                        height: isMobile ? 108 : 136,
                         width: '100%',
                         fontFamily: 'Inter, Outfit, sans-serif',
                         animations: { enabled: true, speed: 700 }
@@ -806,7 +806,7 @@
                     labels: fuelTotal > 0 ? ['Pertamax', 'Pertamina Dex'] : ['Kosong'],
                     colors: fuelTotal > 0 ? ['#3b82f6', '#10b981'] : [isDark ? '#334155' : '#cbd5e1'],
                     stroke: {
-                        width: isMobile ? 3 : 4,
+                        width: isMobile ? 2 : 3,
                         colors: [cardBorderColor]
                     },
                     legend: { show: false },
@@ -819,19 +819,19 @@
                                     show: true,
                                     name: {
                                         show: true,
-                                        fontSize: isMobile ? '8.5px' : '10px',
+                                        fontSize: isMobile ? '8px' : '9px',
                                         fontFamily: 'Inter, sans-serif',
                                         fontWeight: 700,
                                         color: isDark ? '#94a3b8' : '#64748b',
-                                        offsetY: isMobile ? -2 : -4
+                                        offsetY: isMobile ? -2 : -3
                                     },
                                     value: {
                                         show: true,
-                                        fontSize: isMobile ? '13px' : '17px',
+                                        fontSize: isMobile ? '11px' : '14px',
                                         fontFamily: 'Outfit, Inter, sans-serif',
                                         fontWeight: 900,
                                         color: isDark ? '#ffffff' : '#0f172a',
-                                        offsetY: isMobile ? 2 : 4,
+                                        offsetY: isMobile ? 2 : 3,
                                         formatter: function(val) {
                                             return parseFloat(val).toLocaleString('id-ID') + ' L';
                                         }
@@ -840,7 +840,7 @@
                                         show: true,
                                         label: 'TOTAL SALDO',
                                         color: isDark ? '#94a3b8' : '#64748b',
-                                        fontSize: isMobile ? '7.5px' : '9px',
+                                        fontSize: isMobile ? '7px' : '8px',
                                         fontWeight: 800,
                                         formatter: function () {
                                             return "{{ rtrim(rtrim(number_format($totalSaldoKendaraan, 1, ',', '.'), '0'), ',') }} L";
@@ -879,7 +879,7 @@
                 var satkerFleetOptions = {
                     chart: {
                         type: 'donut',
-                        height: isMobile ? 135 : 180,
+                        height: isMobile ? 108 : 136,
                         width: '100%',
                         fontFamily: 'Inter, Outfit, sans-serif',
                         animations: { enabled: true, speed: 700 }
@@ -888,7 +888,7 @@
                     labels: hasArmada ? ['Roda 2', 'Roda 4', 'Roda 6', 'Non Kendaraan'] : ['Belum Ada Data'],
                     colors: hasArmada ? ['#10b981', '#3b82f6', '#f59e0b', '#8b5cf6'] : [isDark ? '#334155' : '#cbd5e1'],
                     stroke: {
-                        width: isMobile ? 3 : 4,
+                        width: isMobile ? 2 : 3,
                         colors: [cardBorderColor]
                     },
                     legend: { show: false },
@@ -901,19 +901,19 @@
                                     show: true,
                                     name: {
                                         show: true,
-                                        fontSize: isMobile ? '8.5px' : '10px',
+                                        fontSize: isMobile ? '8px' : '9px',
                                         fontFamily: 'Inter, sans-serif',
                                         fontWeight: 700,
                                         color: isDark ? '#94a3b8' : '#64748b',
-                                        offsetY: isMobile ? -2 : -4
+                                        offsetY: isMobile ? -2 : -3
                                     },
                                     value: {
                                         show: true,
-                                        fontSize: isMobile ? '13px' : '17px',
+                                        fontSize: isMobile ? '11px' : '14px',
                                         fontFamily: 'Outfit, Inter, sans-serif',
                                         fontWeight: 900,
                                         color: isDark ? '#ffffff' : '#0f172a',
-                                        offsetY: isMobile ? 2 : 4,
+                                        offsetY: isMobile ? 2 : 3,
                                         formatter: function(val) {
                                             return val + ' Unit';
                                         }
@@ -922,7 +922,7 @@
                                         show: true,
                                         label: 'TOTAL ARMADA',
                                         color: isDark ? '#94a3b8' : '#64748b',
-                                        fontSize: isMobile ? '7.5px' : '9px',
+                                        fontSize: isMobile ? '7px' : '8px',
                                         fontWeight: 800,
                                         formatter: function () {
                                             return "{{ $totalKendaraan }} Unit";
