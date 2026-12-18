@@ -36,7 +36,7 @@
                 </div>
             </div>
 
-            <form action="{{ route('admin.kendaraans.update', $kendaraan) }}" method="POST" class="p-6 space-y-5">
+            <form action="{{ route('admin.kendaraans.update', $kendaraan) }}" method="POST" enctype="multipart/form-data" class="p-6 space-y-5">
                 @csrf
                 @method('PUT')
 
@@ -46,44 +46,7 @@
                     <input type="text" value="{{ $kendaraan->kode_kendaraan ?? '-' }}" disabled class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border-2 border-slate-200 dark:border-white/10 rounded-xl text-sm font-mono font-bold text-indigo-600 cursor-not-allowed">
                 </div>
 
-                <!-- No Polisi -->
-                <div>
-                    <label for="no_polisi" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Nomor Polisi <span class="text-red-500">*</span></label>
-                    <input type="text" name="no_polisi" id="no_polisi" value="{{ old('no_polisi', $kendaraan->no_polisi) }}" required class="w-full px-4 py-3 bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-white/10 rounded-xl text-xs font-medium text-slate-800 dark:text-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                </div>
-
-                <!-- Jenis Kendaraan -->
-                <div>
-                    <label for="jenis_kendaraan" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Jenis Kendaraan <span class="text-red-500">*</span></label>
-                    <input type="text" name="jenis_kendaraan" id="jenis_kendaraan" value="{{ old('jenis_kendaraan', $kendaraan->jenis_kendaraan) }}" required class="w-full px-4 py-3 bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-white/10 rounded-xl text-xs font-medium text-slate-800 dark:text-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                </div>
-
-                <!-- Roda -->
-                <div>
-                    <label for="roda" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Roda Kendaraan</label>
-                    <select name="roda" id="roda" class="tom-select w-full">
-                        <option class="bg-white text-slate-900 dark:bg-slate-900 dark:text-white" value="">-- Pilih Jenis Roda --</option>
-                        <option class="bg-white text-slate-900 dark:bg-slate-900 dark:text-white" value="R2" {{ old('roda', $kendaraan->roda) == 'R2' ? 'selected' : '' }}>R2</option>
-                        <option class="bg-white text-slate-900 dark:bg-slate-900 dark:text-white" value="R4" {{ old('roda', $kendaraan->roda) == 'R4' ? 'selected' : '' }}>R4</option>
-                        <option class="bg-white text-slate-900 dark:bg-slate-900 dark:text-white" value="R6" {{ old('roda', $kendaraan->roda) == 'R6' ? 'selected' : '' }}>R6</option>
-                        <option class="bg-white text-slate-900 dark:bg-slate-900 dark:text-white" value="Non Kendaraan" {{ old('roda', $kendaraan->roda) == 'Non Kendaraan' ? 'selected' : '' }}>Non Kendaraan</option>
-                    </select>
-                </div>
-
-                <!-- CC Kendaraan -->
-                <div>
-                    <label for="cc" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">CC Kendaraan</label>
-                    <input type="text" name="cc" id="cc" value="{{ old('cc', $kendaraan->cc) }}" placeholder="Contoh: 1500, 150 CC" class="w-full px-4 py-3 bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-white/10 rounded-xl text-xs font-medium text-slate-800 dark:text-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all placeholder:text-slate-700 dark:text-slate-300 placeholder:font-normal">
-                </div>
-
-                <!-- Jenis BBM -->
-                <div>
-                    <label for="jenis_bbm" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Jenis BBM <span class="text-red-500">*</span></label>
-                    <select name="jenis_bbm" id="jenis_bbm" required class="tom-select w-full">
-                        <option class="bg-white text-slate-900 dark:bg-slate-900 dark:text-white" value="Pertamax" {{ old('jenis_bbm', $kendaraan->jenis_bbm) == 'Pertamax' ? 'selected' : '' }}>Pertamax</option>
-                        <option class="bg-white text-slate-900 dark:bg-slate-900 dark:text-white" value="Pertamina Dex" {{ old('jenis_bbm', $kendaraan->jenis_bbm) == 'Pertamina Dex' ? 'selected' : '' }}>Pertamina Dex</option>
-                    </select>
-                </div>
+                @include('satker.kendaraans.form-identitas', ['kunciBbm' => false])
 
                 <!-- PIN -->
                 <div>

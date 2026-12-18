@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Kendaraan;
+use App\Services\PendaftaranKendaraan;
+use Illuminate\Support\Arr;
 use App\Models\Satker;
 use App\Models\LogAktivitas;
 use Illuminate\Http\Request;
@@ -59,30 +61,13 @@ class KendaraanApprovalController extends Controller
         return view('admin.persetujuan-kendaraan.index', compact('kendaraans', 'satkers', 'counts', 'status', 'satkerId', 'aksi', 'search'));
     }
 
-    public function approve(Kendaraan $kendaraan)
+    public function approve(Kendaraan $kendaraan, PendaftaranKendaraan $pendaftaran)
     {
         $aksi = $kendaraan->aksi_approval;
         $satkerName = $kendaraan->satker->nama_satker ?? 'Satker';
 
         if ($aksi === 'edit' && !empty($kendaraan->pending_changes)) {
-            $changes = is_array($kendaraan->pending_changes) 
-                ? $kendaraan->pending_changes 
-                : json_decode($kendaraan->pending_changes, true);
-
-            $updateData = [];
-            if (isset($changes['no_polisi'])) $updateData['no_polisi'] = $changes['no_polisi'];
-            if (isset($changes['jenis_kendaraan'])) $updateData['jenis_kendaraan'] = $changes['jenis_kendaraan'];
-            if (isset($changes['jenis_bbm'])) $updateData['jenis_bbm'] = $changes['jenis_bbm'];
-            if (isset($changes['roda'])) $updateData['roda'] = $changes['roda'];
-            if (isset($changes['cc'])) $updateData['cc'] = $changes['cc'];
-
-            $updateData['pending_changes'] = null;
-            $updateData['status_approval'] = 'disetujui';
-            $updateData['disetujui_oleh'] = auth()->id();
-            $updateData['disetujui_pada'] = now();
-            $updateData['alasan_penolakan'] = null;
-
-            $kendaraan->update($updateData);
+            $this->setujuiPerubahan($kendaraan, $pendaftaran);
 
             LogAktivitas::create([
                 'user_id' => auth()->id(),
@@ -150,7 +135,7 @@ class KendaraanApprovalController extends Controller
         return back()->with('success', "Pengajuan kendaraan {$kendaraan->no_polisi} berhasil ditolak.");
     }
 
-    public function bulkApprove(Request $request)
+    public function bulkApprove(Request $request, PendaftaranKendaraan $pendaftaran)
     {
         $request->validate([
             'ids' => 'required|array',
@@ -164,24 +149,7 @@ class KendaraanApprovalController extends Controller
 
         foreach ($kendaraans as $kendaraan) {
             if ($kendaraan->aksi_approval === 'edit' && !empty($kendaraan->pending_changes)) {
-                $changes = is_array($kendaraan->pending_changes) 
-                    ? $kendaraan->pending_changes 
-                    : json_decode($kendaraan->pending_changes, true);
-
-                $updateData = [];
-                if (isset($changes['no_polisi'])) $updateData['no_polisi'] = $changes['no_polisi'];
-                if (isset($changes['jenis_kendaraan'])) $updateData['jenis_kendaraan'] = $changes['jenis_kendaraan'];
-                if (isset($changes['jenis_bbm'])) $updateData['jenis_bbm'] = $changes['jenis_bbm'];
-                if (isset($changes['roda'])) $updateData['roda'] = $changes['roda'];
-                if (isset($changes['cc'])) $updateData['cc'] = $changes['cc'];
-
-                $updateData['pending_changes'] = null;
-                $updateData['status_approval'] = 'disetujui';
-                $updateData['disetujui_oleh'] = auth()->id();
-                $updateData['disetujui_pada'] = now();
-                $updateData['alasan_penolakan'] = null;
-
-                $kendaraan->update($updateData);
+                $this->setujuiPerubahan($kendaraan, $pendaftaran);
             } else {
                 $kendaraan->update([
                     'status_approval' => 'disetujui',
@@ -199,6 +167,24 @@ class KendaraanApprovalController extends Controller
         ]);
 
         return back()->with('success', "Berhasil menyetujui {$count} pengajuan kendaraan!");
+    }
+
+    private function setujuiPerubahan(Kendaraan $kendaraan, PendaftaranKendaraan $pendaftaran): void
+    {
+        $pending = $kendaraan->pending_changes;
+        $changes = Arr::only(is_array($pending) ? $pending : (json_decode($pending, true) ?? []), [
+            'no_polisi', 'jenis_kendaraan', 'jenis_bbm', 'roda', 'cc',
+            'nomor_rangka', 'nomor_mesin', 'kode_barang_siman', 'nup_siman', 'foto_path',
+        ]);
+        $changes = array_filter($changes, fn ($value) => $value !== null);
+
+        $pendaftaran->perbarui($kendaraan, $changes + [
+            'pending_changes' => null,
+            'status_approval' => 'disetujui',
+            'disetujui_oleh' => auth()->id(),
+            'disetujui_pada' => now(),
+            'alasan_penolakan' => null,
+        ]);
     }
 
     public function bulkReject(Request $request)

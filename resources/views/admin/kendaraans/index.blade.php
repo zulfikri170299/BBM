@@ -223,7 +223,10 @@
                                     </div>
                                 </td>
                                 <td class="py-3.5 px-4">
-                                    <span class="font-bold text-slate-800 dark:text-white">{{ $kendaraan->jenis_kendaraan }}</span>
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-bold text-slate-800 dark:text-white">{{ $kendaraan->jenis_kendaraan }}</span>
+                                        @include('satker.kendaraans.peringatan-kelengkapan')
+                                    </div>
                                 </td>
                                 <td class="py-3.5 px-4 whitespace-nowrap">
                                     <div class="flex flex-wrap items-center gap-1.5">
@@ -297,6 +300,11 @@
                                 </td>
                                 <td class="py-3.5 px-4 text-center whitespace-nowrap">
                                     <div class="inline-flex items-center justify-center gap-1">
+                                        <a href="{{ route('admin.kendaraans.show', $kendaraan) }}"
+                                            class="p-2 text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-500/10 rounded-xl transition-all"
+                                            aria-label="Lihat berkas kendaraan" title="Lihat berkas kendaraan">
+                                            @include('satker.kendaraans.ikon-berkas')
+                                        </a>
                                         <a href="{{ route('admin.kendaraans.print', $kendaraan) }}"
                                             class="p-2 text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-500/10 rounded-xl transition-all"
                                             title="Print Kartu Kendaraan">
@@ -425,9 +433,12 @@
                                 </td>
                                 <td class="py-2.5 px-2 overflow-hidden">
                                     <div class="flex flex-col min-w-0">
-                                        <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 truncate block leading-tight uppercase" title="{{ $kendaraan->jenis_kendaraan }}">
-                                            {{ $kendaraan->jenis_kendaraan }}
-                                        </span>
+                                        <div class="flex min-w-0 items-center gap-1">
+                                            <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 truncate block leading-tight uppercase" title="{{ $kendaraan->jenis_kendaraan }}">
+                                                {{ $kendaraan->jenis_kendaraan }}
+                                            </span>
+                                            @include('satker.kendaraans.peringatan-kelengkapan')
+                                        </div>
                                         <div class="flex items-center gap-1 mt-0.5 whitespace-nowrap overflow-hidden">
                                             <span class="font-black text-slate-900 dark:text-white tracking-wide font-mono text-xs">{{ $kendaraan->no_polisi }}</span>
                                             @if($kendaraan->hasUnpaidBon())
@@ -455,6 +466,7 @@
                                             unpaid_bon: '{{ rtrim(rtrim(number_format($kendaraan->totalUnpaidBon(), 2, ',', '.'), '0'), ',') }}',
                                             status_approval: '{{ $kendaraan->status_approval }}',
                                             alasan_penolakan: '{{ addslashes($kendaraan->alasan_penolakan ?? '') }}',
+                                            berkas_url: '{{ route('admin.kendaraans.show', $kendaraan) }}',
                                             print_url: '{{ route('admin.kendaraans.print', $kendaraan) }}',
                                             edit_url: '{{ route('admin.kendaraans.edit', $kendaraan) }}',
                                             delete_url: '{{ route('admin.kendaraans.destroy', $kendaraan) }}',
@@ -1271,11 +1283,9 @@
                                 <div class="text-[10px] sm:text-xs text-violet-200">
                                     <p class="font-semibold mb-1 text-violet-600 dark:text-violet-400">Format file Excel (header di baris ke-2):</p>
                                     <ul class="list-disc list-inside space-y-0.5 text-violet-200/80">
-                                        <li>Kolom <strong>NO</strong> - Nomor urut</li>
-                                        <li>Kolom <strong>SATKER</strong> - Nama satuan kerja</li>
-                                        <li>Kolom <strong>JENIS KENDARAAN</strong> - Tipe kendaraan</li>
-                                        <li>Kolom <strong>NOPOL</strong> - Nomor polisi kendaraan</li>
-                                        <li>Kolom <strong>JENIS BBM</strong> - Pertamax / Pertamina Dex</li>
+                                        <li>Isi Nomor Polisi, Jenis Kendaraan, Nomor Rangka, Nomor Mesin, Roda Kendaraan, CC Kendaraan, Jenis BBM, Kode Barang SIMAN, dan NUP SIMAN.</li>
+                                        <li>NO bersifat opsional. Isi SATKER sesuai nama satuan kerja yang terdaftar.</li>
+                                        <li>Setelah impor, unggah foto tampak depan melalui Edit Kendaraan.</li>
                                     </ul>
                                 </div>
                             </div>
@@ -1413,6 +1423,7 @@
                                                                 Jenis Kendaraan</th>
                                                             <th class="px-3 py-2 text-left font-semibold text-slate-600 dark:text-slate-400">
                                                                 Jenis BBM</th>
+                                                            <th class="px-3 py-2 text-left font-semibold text-slate-600 dark:text-slate-400">Identitas Kendaraan</th>
                                                             <th class="px-3 py-2 text-left font-semibold text-slate-600 dark:text-slate-400">
                                                                 Satker</th>
                                                         </tr>
@@ -1425,6 +1436,11 @@
                                                                     x-text="entry.no_polisi"></td>
                                                                 <td class="px-3 py-2" x-text="entry.jenis_kendaraan"></td>
                                                                 <td class="px-3 py-2" x-text="entry.jenis_bbm"></td>
+                                                                <td class="px-3 py-2">
+                                                                    <p x-text="['Rangka: ' + (entry.nomor_rangka || '–'), 'Mesin: ' + (entry.nomor_mesin || '–')].join(' · ')"></p>
+                                                                    <p x-text="['Roda: ' + (entry.roda || '–'), 'CC: ' + (entry.cc || '–')].join(' · ')"></p>
+                                                                    <p x-text="['Kode Barang: ' + (entry.kode_barang_siman || '–'), 'NUP: ' + (entry.nup_siman || '–')].join(' · ')"></p>
+                                                                </td>
                                                                 <td class="px-3 py-2" x-text="entry.satker"></td>
                                                             </tr>
                                                         </template>
@@ -2387,6 +2403,11 @@
                             <span class="text-[11px] font-black uppercase tracking-wider text-slate-400 block mb-2">Tindakan / Menu Aksi:</span>
 
                             <!-- Cetak Kartu -->
+                            <a :href="detail.berkas_url"
+                                class="flex w-full items-center gap-2 px-3 py-2 text-sm font-semibold rounded-xl bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400">
+                                @include('satker.kendaraans.ikon-berkas')
+                                <span>Lihat Berkas Kendaraan</span>
+                            </a>
                             <a :href="detail.print_url" target="_blank"
                                 class="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl text-slate-700 dark:text-slate-300 font-bold text-xs transition">
                                 <div class="p-1.5 bg-blue-500/10 text-blue-600 dark:text-blue-400 rounded-lg">

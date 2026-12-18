@@ -185,6 +185,9 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('admin')->name('admin.')
     
     // Parameterized routes (must be below static routes)
     Route::get('/kendaraans/{kendaraan}/print', [\App\Http\Controllers\Admin\KendaraanController::class, 'print'])->name('kendaraans.print');
+    Route::get('/kendaraans/{kendaraan}/foto', [\App\Http\Controllers\BerkasKendaraanController::class, 'foto'])->name('kendaraans.foto');
+    Route::get('/kendaraans/{kendaraan}/berkas/pdf', [\App\Http\Controllers\BerkasKendaraanController::class, 'downloadPdf'])->name('kendaraans.pdf');
+    Route::get('/kendaraans/{kendaraan}', [\App\Http\Controllers\BerkasKendaraanController::class, 'show'])->name('kendaraans.show');
     Route::post('/kendaraans/{kendaraan}/topup', [\App\Http\Controllers\Admin\KendaraanController::class, 'topup'])->name('kendaraans.topup');
     Route::post('/kendaraans/{kendaraan}/potong-saldo', [\App\Http\Controllers\Admin\KendaraanController::class, 'potongSaldo'])->name('kendaraans.potong-saldo');
     Route::post('/kendaraans/{kendaraan}/reset-pin', [\App\Http\Controllers\Admin\KendaraanController::class, 'resetPin'])->name('kendaraans.reset-pin');
@@ -361,12 +364,15 @@ Route::middleware(['auth', 'role:admin_satker'])->prefix('satker')->name('satker
     Route::get('/kendaraans/laporan-transfer/print', [\App\Http\Controllers\Satker\KendaraanController::class, 'printLaporanTransfer'])->name('kendaraans.laporan-transfer.print');
     Route::get('/kendaraans/laporan-transfer', [\App\Http\Controllers\Satker\KendaraanController::class, 'laporanTransfer'])->name('kendaraans.laporan-transfer');
     Route::get('/kendaraans/{kendaraan}/print', [\App\Http\Controllers\Satker\KendaraanController::class, 'print'])->name('kendaraans.print');
+    Route::get('/kendaraans/{kendaraan}/foto', [\App\Http\Controllers\BerkasKendaraanController::class, 'foto'])->name('kendaraans.foto');
+    Route::get('/kendaraans/{kendaraan}/berkas/pdf', [\App\Http\Controllers\BerkasKendaraanController::class, 'downloadPdf'])->name('kendaraans.pdf');
     Route::post('/kendaraans/import', [\App\Http\Controllers\Satker\KendaraanController::class, 'importKendaraan'])->name('kendaraans.import');
     Route::post('/kendaraans/preview-import', [\App\Http\Controllers\Satker\KendaraanController::class, 'previewImport'])->name('kendaraans.preview-import');
     Route::get('/kendaraans/download-template', [\App\Http\Controllers\Satker\KendaraanController::class, 'downloadTemplate'])->name('kendaraans.download-template');
     Route::get('/kendaraans/export', [\App\Http\Controllers\Satker\KendaraanController::class, 'export'])->name('kendaraans.export');
     Route::post('/kendaraans/{kendaraan}/reset-pin', [\App\Http\Controllers\Satker\KendaraanController::class, 'resetPin'])->name('kendaraans.reset-pin');
-    Route::resource('kendaraans', \App\Http\Controllers\Satker\KendaraanController::class)->except(['edit', 'update']);
+    Route::resource('kendaraans', \App\Http\Controllers\Satker\KendaraanController::class)->except(['edit', 'update', 'show']);
+    Route::get('/kendaraans/{kendaraan}', [\App\Http\Controllers\BerkasKendaraanController::class, 'show'])->name('kendaraans.show');
     
     // Persetujuan / Monitoring Pengajuan Kendaraan
     Route::prefix('persetujuan-kendaraan')->name('persetujuan-kendaraan.')->group(function () {

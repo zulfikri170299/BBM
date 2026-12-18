@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Satker;
 
 use App\Http\Controllers\Controller;
 use App\Models\Kendaraan;
+use App\Services\PendaftaranKendaraan;
 use App\Models\LogAktivitas;
 use Illuminate\Http\Request;
 use App\Traits\PaginatesTables;
@@ -65,7 +66,7 @@ class KendaraanApprovalController extends Controller
         ));
     }
 
-    public function destroy(Kendaraan $kendaraan)
+    public function destroy(Kendaraan $kendaraan, PendaftaranKendaraan $pendaftaran)
     {
         $user = auth()->user();
         if ($kendaraan->satker_id !== $user->satker_id) {
@@ -81,7 +82,7 @@ class KendaraanApprovalController extends Controller
 
         if ($aksi === 'edit') {
             // Jika aksi edit yang dibatalkan, kembalikan status ke disetujui dan bersihkan pending_changes
-            $kendaraan->update([
+            $pendaftaran->perbarui($kendaraan, [
                 'status_approval' => 'disetujui',
                 'aksi_approval' => null,
                 'pending_changes' => null,

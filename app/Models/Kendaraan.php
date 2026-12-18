@@ -20,6 +20,32 @@ class Kendaraan extends Model
         'bebas_bon_updated_at' => 'datetime',
     ];
 
+    public function dataWajibYangBelumLengkap(): array
+    {
+        $fields = [
+            'no_polisi' => 'Nomor Polisi',
+            'jenis_kendaraan' => 'Jenis Kendaraan',
+            'nomor_rangka' => 'Nomor Rangka',
+            'nomor_mesin' => 'Nomor Mesin',
+            'roda' => 'Roda Kendaraan',
+            'cc' => 'CC Kendaraan',
+            'jenis_bbm' => 'Jenis BBM',
+            'kode_barang_siman' => 'Kode Barang SIMAN',
+            'nup_siman' => 'NUP SIMAN',
+            'foto_path' => 'Foto Kendaraan',
+        ];
+
+        $missing = [];
+        foreach ($fields as $field => $label) {
+            $value = $this->getAttribute($field);
+            if (blank($value) || in_array(trim((string) $value), ['-', '–', '—'], true)) {
+                $missing[] = $label;
+            }
+        }
+
+        return $missing;
+    }
+
     public function bebasBonBy()
     {
         return $this->belongsTo(User::class, 'bebas_bon_by');

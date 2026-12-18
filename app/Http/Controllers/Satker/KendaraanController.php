@@ -4,14 +4,16 @@ namespace App\Http\Controllers\Satker;
 
 use App\Http\Controllers\Controller;
 use App\Models\Kendaraan;
+use App\Imports\LembarImportKendaraan;
+use App\Http\Requests\StoreKendaraanRequest;
+use App\Http\Requests\UpdateKendaraanRequest;
+use App\Services\PendaftaranKendaraan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Log;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\LaporanBulananExport;
 use App\Exports\KendaraanTemplateExport;
-use App\Imports\KendaraanImport;
 use App\Models\LogAktivitas;
 use Barryvdh\DomPDF\Facade\Pdf;
 
@@ -677,20 +679,12 @@ class KendaraanController extends Controller
         return view('satker.kendaraans.create');
     }
 
-    public function store(Request $request)
+    public function store(StoreKendaraanRequest $request, PendaftaranKendaraan $pendaftaran)
     {
         $canCreate = \App\Models\Setting::where('key', 'satker_can_create_kendaraan')->value('value') ?? 1;
         if (!$canCreate) {
              return redirect()->route('satker.kendaraans.index')->with('error', 'Fitur tambah kendaraan saat ini dinonaktifkan oleh Administrator.');
         }
-
-        $request->validate([
-            'no_polisi' => 'required|string|max:20|unique:kendaraans',
-            'jenis_kendaraan' => 'required|string',
-            'jenis_bbm' => 'required|string',
-            'roda' => 'nullable|string|in:R2,R4,R6,Non Kendaraan',
-            'cc' => 'nullable|string',
-        ]);
 
         // Auto-generate unique barcode
         $barcode = strtoupper(Str::random(10));
@@ -708,17 +702,12 @@ class KendaraanController extends Controller
         $isSuperAdmin = auth()->user()->role === 'super_admin';
         $statusApproval = $isSuperAdmin ? 'disetujui' : 'pending';
 
-        Kendaraan::create([
+        $pendaftaran->simpan($request->validated(), [
             'satker_id' => auth()->user()->satker_id,
             'kode_kendaraan' => $kodeKendaraan,
-            'no_polisi' => $request->no_polisi,
-            'jenis_kendaraan' => $request->jenis_kendaraan,
-            'jenis_bbm' => $request->jenis_bbm,
             'barcode' => $barcode,
             'pin' => $pin,
             'saldo' => 0,
-            'roda' => $request->roda,
-            'cc' => $request->cc,
             'status_approval' => $statusApproval,
             'aksi_approval' => 'tambah',
             'diajukan_oleh' => auth()->id(),
@@ -750,10 +739,15 @@ class KendaraanController extends Controller
              return redirect()->route('satker.kendaraans.index')->with('error', 'Fitur edit kendaraan saat ini dinonaktifkan oleh Administrator.');
         }
 
-        return view('satker.kendaraans.edit', compact('kendaraan'));
+        $usulanEdit = $kendaraan->aksi_approval === 'edit'
+            && in_array($kendaraan->status_approval, ['pending', 'ditolak'], true)
+            ? ($kendaraan->pending_changes ?? [])
+            : [];
+
+        return view('satker.kendaraans.edit', compact('kendaraan', 'usulanEdit'));
     }
 
-    public function update(Request $request, Kendaraan $kendaraan)
+    public function update(UpdateKendaraanRequest $request, Kendaraan $kendaraan, PendaftaranKendaraan $pendaftaran)
     {
         if (auth()->user()->role !== 'super_admin' && $kendaraan->satker_id !== auth()->user()->satker_id) {
             abort(403);
@@ -764,23 +758,10 @@ class KendaraanController extends Controller
              return redirect()->route('satker.kendaraans.index')->with('error', 'Fitur edit kendaraan saat ini dinonaktifkan oleh Administrator.');
         }
 
-        $request->validate([
-            'no_polisi' => ['required', 'string', 'max:20', Rule::unique('kendaraans')->ignore($kendaraan->id)],
-            'jenis_kendaraan' => 'required|string',
-            'jenis_bbm' => 'required|string',
-            'roda' => 'nullable|string|in:R2,R4,R6,Non Kendaraan',
-            'cc' => 'nullable|string',
-        ]);
-
         $isSuperAdmin = auth()->user()->role === 'super_admin';
 
         if ($isSuperAdmin) {
-            $kendaraan->update([
-                'no_polisi' => $request->no_polisi,
-                'jenis_kendaraan' => $request->jenis_kendaraan,
-                'jenis_bbm' => $request->jenis_bbm,
-                'roda' => $request->roda,
-                'cc' => $request->cc,
+            $pendaftaran->perbarui($kendaraan, $request->validated() + [
                 'status_approval' => 'disetujui',
                 'disetujui_oleh' => auth()->id(),
                 'disetujui_pada' => now(),
@@ -794,19 +775,7 @@ class KendaraanController extends Controller
 
             return redirect()->route('satker.kendaraans.index')->with('success', 'Data kendaraan berhasil diperbarui.');
         } else {
-            $kendaraan->update([
-                'status_approval' => 'pending',
-                'aksi_approval' => 'edit',
-                'alasan_penolakan' => null,
-                'diajukan_oleh' => auth()->id(),
-                'pending_changes' => [
-                    'no_polisi' => $request->no_polisi,
-                    'jenis_kendaraan' => $request->jenis_kendaraan,
-                    'jenis_bbm' => $request->jenis_bbm,
-                    'roda' => $request->roda,
-                    'cc' => $request->cc,
-                ],
-            ]);
+            $pendaftaran->perbarui($kendaraan, $request->validated(), ajukan: true);
 
             LogAktivitas::create([
                 'user_id' => auth()->id(),
@@ -832,101 +801,35 @@ class KendaraanController extends Controller
         $satkerName = auth()->user()->satker->nama_satker ?? '-';
 
         try {
-            $filePath = $request->file('file')->getRealPath();
-            $reader = \PhpOffice\PhpSpreadsheet\IOFactory::createReaderForFile($filePath);
-            $reader->setReadDataOnly(true);
-            $spreadsheet = $reader->load($filePath);
-            $sheet = $spreadsheet->getActiveSheet();
-            $highestRow = $sheet->getHighestRow();
-            $highestCol = $sheet->getHighestColumn();
-
-            for ($r = 1; $r <= min(5, $highestRow); $r++) {
-                foreach (range('A', $highestCol) as $col) {
-                    $val = strtolower(trim((string) $sheet->getCell($col . $r)->getValue()));
-                    if (in_array($val, ['nopol', 'no polisi', 'no_polisi', 'nomor polisi'])) {
-                        $headerRow = $r;
-                        break 2;
-                    }
-                }
-            }
-
-            if (!$headerRow) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Header NOPOL tidak ditemukan. Pastikan file memiliki kolom "NOPOL".',
-                ], 422);
-            }
-
-            // Build column map from header row
-            $colMap = [];
-            foreach (range('A', $highestCol) as $col) {
-                $val = strtolower(trim((string) $sheet->getCell($col . $headerRow)->getValue()));
-                if (in_array($val, ['nopol', 'no polisi', 'no_polisi', 'nomor polisi'])) {
-                    $colMap['nopol'] = $col;
-                } elseif (in_array($val, ['jenis kendaraan', 'jenis_kendaraan', 'jenis', 'tipe', 'tipe kendaraan', 'tipe_kendaraan'])) {
-                    $colMap['jenis_kendaraan'] = $col;
-                } elseif (in_array($val, ['jenis bbm', 'jenis_bbm', 'bbm', 'bahan bakar'])) {
-                    $colMap['jenis_bbm'] = $col;
-                } elseif (in_array($val, ['roda'])) {
-                    $colMap['roda'] = $col;
-                } elseif (in_array($val, ['cc'])) {
-                    $colMap['cc'] = $col;
-                }
-            }
-
-            Log::info('Satker Import Preview: headerRow=' . $headerRow . ', colMap=' . json_encode($colMap) . ', totalRows=' . $highestRow);
+            $rows = LembarImportKendaraan::baca($request->file('file')->getRealPath());
 
             $newEntries = [];
             $duplicates = [];
             $errors = [];
             $successCount = 0;
 
-            for ($r = $headerRow + 1; $r <= $highestRow; $r++) {
-                $nopol = isset($colMap['nopol']) ? trim((string) $sheet->getCell($colMap['nopol'] . $r)->getValue()) : '';
-                $jenisKendaraan = isset($colMap['jenis_kendaraan']) ? trim((string) $sheet->getCell($colMap['jenis_kendaraan'] . $r)->getValue()) : '';
-                $jenisBbm = isset($colMap['jenis_bbm']) ? trim((string) $sheet->getCell($colMap['jenis_bbm'] . $r)->getValue()) : '';
-                $roda = isset($colMap['roda']) ? trim((string) $sheet->getCell($colMap['roda'] . $r)->getValue()) : null;
-                $cc = isset($colMap['cc']) ? trim((string) $sheet->getCell($colMap['cc'] . $r)->getValue()) : null;
-
-                // Skip empty rows
-                if (empty($nopol) && empty($jenisKendaraan) && empty($jenisBbm)) {
+            foreach ($rows as $r => $row) {
+                if ($row['error']) {
+                    $errors[] = $row['error'];
                     continue;
                 }
 
-                if (empty($nopol)) { $errors[] = "Baris {$r}: NOPOL kosong."; continue; }
-                if (empty($jenisKendaraan)) { $errors[] = "Baris {$r}: JENIS KENDARAAN kosong."; continue; }
-                if (empty($jenisBbm)) { $errors[] = "Baris {$r}: JENIS BBM kosong."; continue; }
-
-                // Normalize BBM
-                $bbmLower = strtolower($jenisBbm);
-                if ($bbmLower === 'pertamax') { $jenisBbm = 'Pertamax'; }
-                elseif (in_array($bbmLower, ['pertamina dex', 'pertaminadex', 'dex'])) { $jenisBbm = 'Pertamina Dex'; }
-                else { $errors[] = "Baris {$r}: Jenis BBM '{$jenisBbm}' tidak valid (Pertamax/Pertamina Dex)."; continue; }
+                $data = $row['data'];
+                $nopol = $data['no_polisi'];
 
                 // Check duplicate
                 $existing = Kendaraan::where('no_polisi', $nopol)->first();
+                if ($existing && (int) $existing->satker_id !== (int) $satkerId) {
+                    $errors[] = "Baris {$r}: NOMOR POLISI sudah terdaftar di Satker lain.";
+                    continue;
+                }
                 if ($existing) {
-                    $changes = [];
-                    if ($existing->jenis_kendaraan !== $jenisKendaraan) {
-                        $changes[] = ['field' => 'Jenis Kendaraan', 'old' => $existing->jenis_kendaraan, 'new' => $jenisKendaraan];
-                    }
-                    if ($existing->jenis_bbm !== $jenisBbm) {
-                        $changes[] = ['field' => 'Jenis BBM', 'old' => $existing->jenis_bbm, 'new' => $jenisBbm];
-                    }
-                    if ($existing->roda !== $roda) {
-                        $changes[] = ['field' => 'Roda', 'old' => $existing->roda, 'new' => $roda];
-                    }
-                    if ($existing->cc !== $cc) {
-                        $changes[] = ['field' => 'CC', 'old' => $existing->cc, 'new' => $cc];
-                    }
+                    $changes = LembarImportKendaraan::perubahan($existing, $data);
                     $duplicates[] = [
                         'row' => $r, 'no_polisi' => $nopol, 'changes' => $changes, 'has_changes' => count($changes) > 0,
                     ];
                 } else {
-                    $newEntries[] = [
-                        'row' => $r, 'no_polisi' => $nopol, 'jenis_kendaraan' => $jenisKendaraan,
-                        'jenis_bbm' => $jenisBbm, 'roda' => $roda, 'cc' => $cc, 'satker' => $satkerName,
-                    ];
+                    $newEntries[] = ['row' => $r, 'satker' => $satkerName] + $data;
                     $successCount++;
                 }
             }
@@ -949,7 +852,7 @@ class KendaraanController extends Controller
         }
     }
 
-    public function importKendaraan(Request $request)
+    public function importKendaraan(Request $request, PendaftaranKendaraan $pendaftaran)
     {
         $canImport = \App\Models\Setting::where('key', 'satker_can_import_kendaraan')->value('value') ?? '1';
         if ($canImport == '0') {
@@ -970,106 +873,41 @@ class KendaraanController extends Controller
         $duplicateAction = $request->input('duplicate_action', 'skip');
 
         try {
-            $filePath = $request->file('file')->getRealPath();
-            $reader = \PhpOffice\PhpSpreadsheet\IOFactory::createReaderForFile($filePath);
-            $reader->setReadDataOnly(true);
-            $spreadsheet = $reader->load($filePath);
-            $sheet = $spreadsheet->getActiveSheet();
-            $highestRow = $sheet->getHighestRow();
-            $highestCol = $sheet->getHighestColumn();
-
-            // Auto-detect header row
-            $headerRow = null;
-            for ($r = 1; $r <= min(5, $highestRow); $r++) {
-                foreach (range('A', $highestCol) as $col) {
-                    $val = strtolower(trim((string) $sheet->getCell($col . $r)->getValue()));
-                    if (in_array($val, ['nopol', 'no polisi', 'no_polisi', 'nomor polisi'])) {
-                        $headerRow = $r;
-                        break 2;
-                    }
-                }
-            }
-
-            if (!$headerRow) {
-                return redirect()->route('satker.kendaraans.index')->with('error', 'Header NOPOL tidak ditemukan dalam file.');
-            }
-
-            // Build column map
-            $colMap = [];
-            foreach (range('A', $highestCol) as $col) {
-                $val = strtolower(trim((string) $sheet->getCell($col . $headerRow)->getValue()));
-                if (in_array($val, ['nopol', 'no polisi', 'no_polisi', 'nomor polisi'])) {
-                    $colMap['nopol'] = $col;
-                } elseif (in_array($val, ['jenis kendaraan', 'jenis_kendaraan', 'jenis', 'tipe', 'tipe kendaraan', 'tipe_kendaraan'])) {
-                    $colMap['jenis_kendaraan'] = $col;
-                } elseif (in_array($val, ['jenis bbm', 'jenis_bbm', 'bbm', 'bahan bakar'])) {
-                    $colMap['jenis_bbm'] = $col;
-                } elseif (in_array($val, ['roda'])) {
-                    $colMap['roda'] = $col;
-                } elseif (in_array($val, ['cc'])) {
-                    $colMap['cc'] = $col;
-                }
-            }
-
-            Log::info('Satker Import Kendaraan: headerRow=' . $headerRow . ', colMap=' . json_encode($colMap) . ', totalRows=' . $highestRow . ', duplicateAction=' . $duplicateAction);
+            $rows = LembarImportKendaraan::baca($request->file('file')->getRealPath());
+            $isSuperAdmin = auth()->user()->role === 'super_admin';
 
             $successCount = 0;
             $updatedCount = 0;
             $skippedCount = 0;
             $errors = [];
 
-            for ($r = $headerRow + 1; $r <= $highestRow; $r++) {
-                $nopol = isset($colMap['nopol']) ? trim((string) $sheet->getCell($colMap['nopol'] . $r)->getValue()) : '';
-                $jenisKendaraan = isset($colMap['jenis_kendaraan']) ? trim((string) $sheet->getCell($colMap['jenis_kendaraan'] . $r)->getValue()) : '';
-                $jenisBbm = isset($colMap['jenis_bbm']) ? trim((string) $sheet->getCell($colMap['jenis_bbm'] . $r)->getValue()) : '';
-                $roda = isset($colMap['roda']) ? trim((string) $sheet->getCell($colMap['roda'] . $r)->getValue()) : null;
-                $cc = isset($colMap['cc']) ? trim((string) $sheet->getCell($colMap['cc'] . $r)->getValue()) : null;
-
-                // Skip empty rows
-                if (empty($nopol) && empty($jenisKendaraan) && empty($jenisBbm)) {
+            foreach ($rows as $r => $row) {
+                if ($row['error']) {
+                    $errors[] = $row['error'];
                     continue;
                 }
 
-                if (empty($nopol)) { $errors[] = "Baris {$r}: NOPOL kosong."; continue; }
-                if (empty($jenisKendaraan)) { $errors[] = "Baris {$r}: JENIS KENDARAAN kosong."; continue; }
-                if (empty($jenisBbm)) { $errors[] = "Baris {$r}: JENIS BBM kosong."; continue; }
-
-                // Normalize BBM
-                $bbmLower = strtolower($jenisBbm);
-                if ($bbmLower === 'pertamax') { $jenisBbm = 'Pertamax'; }
-                elseif (in_array($bbmLower, ['pertamina dex', 'pertaminadex', 'dex'])) { $jenisBbm = 'Pertamina Dex'; }
-                else { $errors[] = "Baris {$r}: Jenis BBM '{$jenisBbm}' tidak valid."; continue; }
+                $data = $row['data'];
+                $nopol = $data['no_polisi'];
 
                 // Check duplicate
-                $isSuperAdmin = auth()->user()->role === 'super_admin';
                 $existing = Kendaraan::where('no_polisi', $nopol)->first();
+                if ($existing && (int) $existing->satker_id !== (int) $satkerId) {
+                    $errors[] = "Baris {$r}: NOMOR POLISI sudah terdaftar di Satker lain.";
+                    continue;
+                }
                 if ($existing) {
                     if ($duplicateAction === 'update') {
                         if ($isSuperAdmin) {
-                            $existing->update([
-                                'jenis_kendaraan' => $jenisKendaraan,
-                                'jenis_bbm' => $jenisBbm,
-                                'roda' => $roda,
-                                'cc' => $cc,
+                            $existing->update($data + [
                                 'satker_id' => $satkerId,
                                 'status_approval' => 'disetujui',
                                 'disetujui_oleh' => auth()->id(),
                                 'disetujui_pada' => now(),
                             ]);
                         } else {
-                            $existing->update([
-                                'status_approval' => 'pending',
-                                'aksi_approval' => 'edit',
-                                'alasan_penolakan' => null,
-                                'diajukan_oleh' => auth()->id(),
-                                'pending_changes' => [
-                                    'jenis_kendaraan' => $jenisKendaraan,
-                                    'jenis_bbm' => $jenisBbm,
-                                    'roda' => $roda,
-                                    'cc' => $cc,
-                                    'satker_id' => $satkerId,
-                                ],
-                            ]);
+                            $draft = $existing->aksi_approval === 'edit' ? ($existing->pending_changes ?? []) : [];
+                            $pendaftaran->perbarui($existing, $data + $draft, ajukan: true);
                         }
                         $updatedCount++;
                     } else {
@@ -1085,14 +923,9 @@ class KendaraanController extends Controller
                     $lastId = Kendaraan::max('id') ?? 0;
                     $kodeKendaraan = 'KND-' . str_pad($lastId + 1, 5, '0', STR_PAD_LEFT);
 
-                    Kendaraan::create([
+                    Kendaraan::create($data + [
                         'satker_id' => $satkerId,
                         'kode_kendaraan' => $kodeKendaraan,
-                        'no_polisi' => $nopol,
-                        'jenis_kendaraan' => $jenisKendaraan,
-                        'jenis_bbm' => $jenisBbm,
-                        'roda' => $roda,
-                        'cc' => $cc,
                         'barcode' => $barcode,
                         'pin' => $pin,
                         'saldo' => 0,

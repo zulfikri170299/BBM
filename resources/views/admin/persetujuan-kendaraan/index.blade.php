@@ -467,6 +467,22 @@
                                                              <span class="text-emerald-600 dark:text-emerald-400 font-bold">➔ {{ $changes['cc'] }}</span>
                                                         </div>
                                                     @endif
+                                                    @foreach([
+                                                        'nomor_rangka' => 'Nomor Rangka',
+                                                        'nomor_mesin' => 'Nomor Mesin',
+                                                        'kode_barang_siman' => 'Kode Barang SIMAN',
+                                                        'nup_siman' => 'NUP SIMAN',
+                                                    ] as $field => $label)
+                                                        @if(isset($changes[$field]) && $changes[$field] !== $k->{$field})
+                                                            <div>{{ $label }} <span class="line-through">{{ $k->{$field} ?: '—' }}</span>
+                                                                <span class="font-bold text-emerald-600 dark:text-emerald-400">→ {{ $changes[$field] }}</span>
+                                                            </div>
+                                                        @endif
+                                                    @endforeach
+                                                    @if(!empty($changes['foto_path']))
+                                                        <a href="{{ route('admin.kendaraans.foto', ['kendaraan' => $k, 'usulan' => 1]) }}"
+                                                            target="_blank" rel="noopener" class="font-bold underline">Lihat foto usulan</a>
+                                                    @endif
                                                 </div>
                                             </div>
                                         @else

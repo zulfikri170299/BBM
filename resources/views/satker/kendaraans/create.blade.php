@@ -27,66 +27,10 @@
                     </div>
                 </div>
 
-                <form action="{{ route('satker.kendaraans.store') }}" method="POST" class="grid grid-cols-2 gap-x-2 gap-y-3 sm:block sm:space-y-6">
+                <form action="{{ route('satker.kendaraans.store') }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-2 gap-x-2 gap-y-3 sm:block sm:space-y-6">
                     @csrf
 
-                    <!-- No Polisi -->
-                    <div class="min-w-0">
-                        <label for="no_polisi" class="block text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Nomor Polisi</label>
-                        <input type="text" name="no_polisi" id="no_polisi" value="{{ old('no_polisi') }}"
-                            class="w-full max-w-full px-2 py-3 sm:px-4 bg-slate-50 border border-slate-200 dark:border-white/10 rounded-xl focus:outline-none focus:bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/5 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all placeholder-slate-400 text-slate-800 dark:text-slate-200"
-                            placeholder="contoh: B 1234 XYZ" required>
-                        @error('no_polisi')
-                            <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    <!-- Jenis Kendaraan -->
-                    <div class="min-w-0">
-                        <label for="jenis_kendaraan" class="block text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Jenis Kendaraan</label>
-                        <input type="text" name="jenis_kendaraan" id="jenis_kendaraan" value="{{ old('jenis_kendaraan') }}"
-                            class="w-full max-w-full px-2 py-3 sm:px-4 bg-slate-50 border border-slate-200 dark:border-white/10 rounded-xl focus:outline-none focus:bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/5 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all placeholder-slate-400 text-slate-800 dark:text-slate-200"
-                            placeholder="Contoh: Fortuner" required>
-                        @error('jenis_kendaraan')
-                            <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    <!-- Roda -->
-                    <div class="min-w-0">
-                        <label for="roda" class="block text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Roda Kendaraan</label>
-                        <select name="roda" id="roda" class="w-full max-w-full px-2 py-3 sm:px-4 bg-slate-50 border border-slate-200 dark:border-white/10 rounded-xl focus:outline-none focus:bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/5 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all text-slate-800 dark:text-slate-200">
-                            <option class="bg-white text-slate-900 dark:bg-slate-900 dark:text-white" value="">-- Pilih Jenis Roda --</option>
-                            <option class="bg-white text-slate-900 dark:bg-slate-900 dark:text-white" value="R2" {{ old('roda') == 'R2' ? 'selected' : '' }}>R2</option>
-                            <option class="bg-white text-slate-900 dark:bg-slate-900 dark:text-white" value="R4" {{ old('roda') == 'R4' ? 'selected' : '' }}>R4</option>
-                            <option class="bg-white text-slate-900 dark:bg-slate-900 dark:text-white" value="R6" {{ old('roda') == 'R6' ? 'selected' : '' }}>R6</option>
-                            <option class="bg-white text-slate-900 dark:bg-slate-900 dark:text-white" value="Non Kendaraan" {{ old('roda') == 'Non Kendaraan' ? 'selected' : '' }}>Non Kendaraan</option>
-                        </select>
-                    </div>
-
-                    <!-- CC Kendaraan -->
-                    <div class="min-w-0">
-                        <label for="cc" class="block text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">CC Kendaraan</label>
-                        <input type="text" name="cc" id="cc" value="{{ old('cc') }}" placeholder="Contoh: 1500, 150 CC" class="w-full max-w-full px-2 py-3 sm:px-4 bg-slate-50 border border-slate-200 dark:border-white/10 rounded-xl focus:outline-none focus:bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/5 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all placeholder-slate-400 text-slate-800 dark:text-slate-200">
-                    </div>
-
-                    <!-- Jenis BBM -->
-                    <div class="col-span-full min-w-0">
-                        <label for="jenis_bbm" class="block text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Jenis BBM</label>
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                            @foreach(['Pertamax', 'Pertamina Dex'] as $bbm)
-                            <label class="relative cursor-pointer">
-                                <input type="radio" name="jenis_bbm" value="{{ $bbm }}" class="peer sr-only" {{ old('jenis_bbm', 'Pertamax') == $bbm ? 'checked' : '' }} required>
-                                <div class="flex items-center justify-center px-4 py-3 border-2 border-slate-200 dark:border-white/10 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 peer-checked:border-indigo-500 peer-checked:bg-indigo-50 peer-checked:text-indigo-700 hover:bg-slate-50 dark:bg-slate-800/50 transition-all">
-                                    {{ $bbm }}
-                                </div>
-                            </label>
-                            @endforeach
-                        </div>
-                        @error('jenis_bbm')
-                            <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
-                        @enderror
-                    </div>
+                    @include('satker.kendaraans.form-identitas')
 
                     <!-- Submit -->
                     <div class="col-span-full flex items-center gap-3 pt-4">
