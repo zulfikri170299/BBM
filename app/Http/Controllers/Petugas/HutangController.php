@@ -117,6 +117,22 @@ class HutangController extends Controller
             ->where('no_polisi', $request->nopol)
             ->first();
             
+        if (\App\Models\Setting::blokirKendaraanTidakLengkapAktif()) {
+            if (!$kendaraan) {
+                $nopol = str_replace([' ', '-', '.'], '', strtoupper(trim($request->nopol)));
+                $kendaraan = \App\Models\Kendaraan::where('satker_id', $request->satker_id)
+                    ->whereRaw("REPLACE(REPLACE(REPLACE(UPPER(no_polisi), ' ', ''), '-', ''), '.', '') = ?", [$nopol])
+                    ->first();
+            }
+
+            $alasan = $kendaraan
+                ? $kendaraan->alasanBlokirTransaksi(aturanAktif: true)
+                : 'Pilih kendaraan yang sudah terdaftar untuk membuat bon BBM.';
+            if ($alasan) {
+                return back()->withInput()->withErrors(['nopol' => $alasan]);
+            }
+        }
+
         if ($kendaraan && $kendaraan->saldo > 0 && !$kendaraan->isBebasBon()) {
             return back()
                 ->withInput()

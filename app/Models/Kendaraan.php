@@ -46,6 +46,20 @@ class Kendaraan extends Model
         return $missing;
     }
 
+    public function alasanBlokirTransaksi(?bool $aturanAktif = null): ?string
+    {
+        if (!($aturanAktif ?? Setting::blokirKendaraanTidakLengkapAktif())) {
+            return null;
+        }
+
+        $kolomKosong = $this->dataWajibYangBelumLengkap();
+        if (!$kolomKosong) {
+            return null;
+        }
+
+        return "Transaksi kendaraan {$this->no_polisi} diblokir. Lengkapi data: ".implode(', ', $kolomKosong).'.';
+    }
+
     public function bebasBonBy()
     {
         return $this->belongsTo(User::class, 'bebas_bon_by');
@@ -190,6 +204,10 @@ class Kendaraan extends Model
      */
     public function autoSettleBon($userId = null): array
     {
+        if ($this->alasanBlokirTransaksi()) {
+            return [];
+        }
+
         $cleanNopol = preg_replace('/[^A-Za-z0-9]/', '', strtoupper($this->no_polisi));
         $unpaidHutangs = Hutang::where('satker_id', $this->satker_id)
             ->where('status', 'belum_dibayar')

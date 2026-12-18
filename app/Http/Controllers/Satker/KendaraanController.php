@@ -107,6 +107,10 @@ class KendaraanController extends Controller
         $satkerId = auth()->user()->satker_id;
         $kendaraan = Kendaraan::where('id', $request->kendaraan_id)->where('satker_id', $satkerId)->firstOrFail();
         
+        if ($alasan = $kendaraan->alasanBlokirTransaksi()) {
+            return back()->with('error', $alasan);
+        }
+
         if ($kendaraan->hasUnpaidBon()) {
             $totalBon = $kendaraan->totalUnpaidBon();
             return back()->with('error', "Transfer saldo ditolak! Saldo kendaraan {$kendaraan->no_polisi} sedang dikunci karena masih memiliki BON/Hutang belum dibayar sebesar {$totalBon} Liter. Harap lunasi BON terlebih dahulu.");

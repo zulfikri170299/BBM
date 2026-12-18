@@ -51,6 +51,12 @@ class TransaksiController extends Controller
 
             // Validasi akun aktif untuk Kendaraan (via Admin Satker)
             if ($target instanceof Kendaraan) {
+                if ($alasan = $target->alasanBlokirTransaksi()) {
+                    return $request->wantsJson()
+                        ? response()->json(['success' => false, 'message' => $alasan], 422)
+                        : back()->withErrors(['error' => $alasan]);
+                }
+
                 if ($target->status_approval === 'pending') {
                     $message = "Kendaraan {$target->no_polisi} belum dapat bertransaksi karena masih MENUNGGU PERSETUJUAN Superadmin.";
                     if ($request->wantsJson()) return response()->json(['success' => false, 'message' => $message], 422);
@@ -140,6 +146,10 @@ class TransaksiController extends Controller
         ]);
 
         $target = Kendaraan::findOrFail($request->kendaraan_id);
+
+        if ($alasan = $target->alasanBlokirTransaksi()) {
+            return redirect()->route('petugas.transaksi.index')->with('error', $alasan);
+        }
         if ($target->status_approval === 'pending') {
             return redirect()->route('petugas.transaksi.index')->with('error', "Transaksi ditolak! Kendaraan {$target->no_polisi} masih menunggu persetujuan Superadmin.");
         }

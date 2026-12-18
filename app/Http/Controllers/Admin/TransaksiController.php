@@ -64,6 +64,12 @@ class TransaksiController extends Controller
             }
 
             if ($target instanceof Kendaraan) {
+                if ($alasan = $target->alasanBlokirTransaksi()) {
+                    return $request->wantsJson()
+                        ? response()->json(['success' => false, 'message' => $alasan], 422)
+                        : back()->withErrors(['error' => $alasan]);
+                }
+
                 // Coba lunasi otomatis jika saldo saat ini sudah mencukupi
                 $target->autoSettleBon();
 
@@ -138,6 +144,10 @@ class TransaksiController extends Controller
 
         if ($request->kendaraan_id) {
             $target = Kendaraan::findOrFail($request->kendaraan_id);
+
+            if ($alasan = $target->alasanBlokirTransaksi()) {
+                return redirect()->route('admin.transaksi.index')->with('error', $alasan);
+            }
             $target->autoSettleBon();
             if ($target->hasUnpaidBon()) {
                 $totalBon = $target->totalUnpaidBon();

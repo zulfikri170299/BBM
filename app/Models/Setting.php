@@ -8,7 +8,14 @@ use Illuminate\Support\Facades\Schema;
 
 class Setting extends Model
 {
+    public const BLOKIR_KENDARAAN_TIDAK_LENGKAP = 'blokir_transaksi_kendaraan_tidak_lengkap';
+
     protected $fillable = ['key', 'value'];
+
+    public static function blokirKendaraanTidakLengkapAktif(): bool
+    {
+        return self::where('key', self::BLOKIR_KENDARAAN_TIDAK_LENGKAP)->where('value', '1')->exists();
+    }
 
     public static function get(string $key, $default = null)
     {

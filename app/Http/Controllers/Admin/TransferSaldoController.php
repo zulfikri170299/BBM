@@ -91,6 +91,10 @@ class TransferSaldoController extends Controller
 
                 // KENDARAAN -> PERSONEL
                 $kendaraan = Kendaraan::findOrFail($request->kendaraan_id);
+
+                if ($alasan = $kendaraan->alasanBlokirTransaksi()) {
+                    throw new \DomainException($alasan);
+                }
                 $personel = Personel::findOrFail($request->personel_id);
 
                 if ($kendaraan->hasUnpaidBon()) {

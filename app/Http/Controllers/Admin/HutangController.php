@@ -102,6 +102,10 @@ class HutangController extends Controller
             return back()->with('error', 'Kendaraan tidak sesuai dengan Satker yang dipilih.');
         }
 
+        if ($alasan = $kendaraan->alasanBlokirTransaksi()) {
+            return back()->with('error', $alasan);
+        }
+
         if ((float) $kendaraan->saldo > 0 && !$kendaraan->isBebasBon()) {
             return back()->with('error', 'Kendaraan ' . $kendaraan->no_polisi . ' masih memiliki saldo ' . number_format($kendaraan->saldo, 0, ',', '.') . ' L. Hutang BBM hanya dapat dibuat jika saldo kendaraan kosong atau 0.');
         }
@@ -337,6 +341,10 @@ class HutangController extends Controller
             $kendaraan = \App\Models\Kendaraan::where('satker_id', $hutang->satker_id)
                 ->whereRaw("REPLACE(REPLACE(REPLACE(UPPER(no_polisi), ' ', ''), '-', ''), '.', '') = ?", [$cleanNopol])
                 ->firstOrFail();
+        }
+
+        if ($alasan = $kendaraan->alasanBlokirTransaksi()) {
+            return back()->with('error', $alasan);
         }
 
         if ($kendaraan->saldo < $hutang->jumlah_bon) {

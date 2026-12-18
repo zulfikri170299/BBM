@@ -294,197 +294,82 @@
             padding: 0.5rem 0.75rem !important;
             border-radius: 0.5rem !important;
 
-            /* Custom Modern Filter Dropdown Styles (100% Native-Free, Zero-CDN) */
-            .custom-select-wrapper {
-                position: relative;
-                width: 100%;
-            }
+        }
 
-            .custom-select-trigger {
-                width: 100%;
-                min-height: 40px;
-                padding: 0.5rem 0.875rem;
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                gap: 0.5rem;
-                border-radius: 0.75rem;
-                font-size: 0.75rem;
-                font-weight: 600;
-                transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-                cursor: pointer;
-                user-select: none;
-                border: 1px solid #cbd5e1;
-                background-color: #ffffff;
-                color: #0f172a;
-                box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-            }
+        .custom-select-wrapper {
+            position: relative;
+        }
 
-            .custom-select-trigger:hover {
-                border-color: #94a3b8;
-                background-color: #f8fafc;
-            }
+        .custom-select-wrapper--compact {
+            width: 8.5rem;
+            flex: none;
+        }
 
-            .custom-select-trigger.active {
-                border-color: #0062ff !important;
-                box-shadow: 0 0 0 3px rgba(0, 98, 255, 0.15) !important;
-                background-color: #ffffff;
-            }
+        .custom-select-trigger {
+            background-color: #fff;
+            border-color: #cbd5e1;
+        }
 
-            .dark .custom-select-trigger {
-                border: 1px solid rgba(255, 255, 255, 0.1);
-                background-color: #0f172a;
-                color: #f8fafc;
-                box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.3);
-            }
+        .dark .custom-select-trigger {
+            background-color: #0f172a;
+            border-color: rgba(255, 255, 255, 0.12);
+        }
 
-            .dark .custom-select-trigger:hover {
-                border-color: rgba(255, 255, 255, 0.2);
-                background-color: #1e293b;
-            }
+        .custom-select-trigger:hover {
+            background-color: #f1f5f9;
+        }
+
+        .dark .custom-select-trigger:hover {
+            background-color: #1e293b;
+        }
+
+        .custom-select-wrapper--compact .custom-select-trigger {
+            min-height: 36px;
+            padding: 0.375rem 0.75rem;
+            border-radius: 0.75rem;
+        }
 
         .custom-select-menu {
             position: fixed;
             z-index: 99999;
-            border-radius: 1rem;
-            border: 1px solid #e2e8f0;
-            background-color: #ffffff;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
-            overflow: hidden;
             display: flex;
             flex-direction: column;
+            overflow: hidden;
             max-height: 320px;
-            animation: customDropdownPop 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+            border: 1px solid #e2e8f0;
+            border-radius: 0.875rem;
+            background-color: #fff;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+            animation: customDropdownPop 150ms ease-out both;
             overscroll-behavior: contain;
         }
 
-            .custom-select-menu {
-                position: fixed;
-                z-index: 99999;
-                border-radius: 1rem;
-                border: 1px solid #e2e8f0;
-                background-color: #ffffff;
-                box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
-                overflow: hidden;
-                display: flex;
-                flex-direction: column;
-                max-height: 320px;
-                animation: customDropdownPop 0.15s cubic-bezier(0.16, 1, 0.3, 1);
-            }
-
-            .dark .custom-select-menu {
-                border: 1px solid rgba(255, 255, 255, 0.1);
-                background-color: #0f172a;
-                box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
-            }
-
-        .custom-select-search {
-            padding: 0.5rem;
-            border-bottom: 1px solid #f1f5f9;
-            background-color: #f8fafc;
-            position: sticky;
-            top: 0;
-            z-index: 10;
-            flex-shrink: 0;
+        .dark .custom-select-menu {
+            border-color: rgba(255, 255, 255, 0.13);
+            background-color: #0f172a;
+            box-shadow: 0 16px 30px rgba(0, 0, 0, 0.35);
         }
 
-                to {
-                    opacity: 1;
-                    transform: scale(1) translateY(0);
-                }
-            }
+        @keyframes customDropdownPop {
+            from { opacity: 0; transform: translateY(-3px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .custom-select-menu { animation: none; }
+        }
 
         .custom-select-options {
-            overflow-y: auto !important;
-            padding: 0.375rem;
-            flex: 1 1 auto;
             min-height: 0;
+            overflow-y: auto;
             overscroll-behavior: contain;
-            -webkit-overflow-scrolling: touch;
             scrollbar-width: thin;
-            scrollbar-color: rgba(148, 163, 184, 0.5) transparent;
         }
 
-        .dark .custom-select-options {
-            scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+        .custom-select-menu--compact .custom-select-option {
+            min-height: 34px;
+            padding: 0.375rem 0.625rem;
         }
-
-        .custom-select-options::-webkit-scrollbar {
-            width: 6px;
-        }
-
-        .custom-select-options::-webkit-scrollbar-track {
-            background: transparent;
-        }
-
-        .custom-select-options::-webkit-scrollbar-thumb {
-            background: rgba(148, 163, 184, 0.5);
-            border-radius: 6px;
-        }
-
-        .dark .custom-select-options::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.25);
-        }
-
-        .custom-select-options::-webkit-scrollbar-thumb:hover {
-            background: rgba(100, 116, 139, 0.8);
-        }
-
-        .dark .custom-select-options::-webkit-scrollbar-thumb:hover {
-            background: rgba(255, 255, 255, 0.4);
-        }
-
-            .dark .custom-select-search {
-                border-color: rgba(255, 255, 255, 0.08);
-                background-color: #1e293b;
-            }
-
-            .custom-select-options {
-                overflow-y: auto;
-                padding: 0.375rem;
-                flex: 1;
-            }
-
-            .custom-select-option {
-                padding: 0.5rem 0.75rem;
-                border-radius: 0.5rem;
-                font-size: 0.75rem;
-                font-weight: 500;
-                color: #1e293b;
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                cursor: pointer;
-                transition: all 0.15s ease;
-                margin-bottom: 2px;
-                user-select: none;
-            }
-
-            .custom-select-option:hover {
-                background-color: #f1f5f9;
-                color: #0062ff;
-            }
-
-            .dark .custom-select-option {
-                color: #cbd5e1;
-            }
-
-            .dark .custom-select-option:hover {
-                background-color: rgba(255, 255, 255, 0.08);
-                color: #38bdf8;
-            }
-
-            .custom-select-option.selected {
-                background-color: #eff6ff;
-                color: #0062ff;
-                font-weight: 700;
-            }
-
-            .dark .custom-select-option.selected {
-                background-color: rgba(56, 189, 248, 0.15);
-                color: #38bdf8;
-                font-weight: 700;
-            }
 
             /* Global Native Select & Option Colors in Light/Dark Mode with Modern Styling */
             select {
@@ -958,6 +843,8 @@
         // Universal Custom Select Enhancer (100% Identik dengan Desain Pilihan User)
         window.initCustomSelects = window.initCustomSelects || (() => {
             let closeActiveMenu = null;
+            let nextMenuId = 0;
+            const cleanup = new WeakMap();
 
             const getContextIcon = (select) => {
                 const name = (select.name || select.id || '').toLowerCase();
@@ -986,21 +873,26 @@
 
             const enhance = select => {
                 if (select.multiple || select.size > 1 || select.tomselect) return;
+                const compact = select.name === 'per_page';
+                const menuId = 'bbm-select-options-' + (++nextMenuId);
+                const fieldLabel = select.getAttribute('aria-label') || (compact ? 'Jumlah baris' : select.labels?.[0]?.textContent.trim());
                 select.dataset.customSelectInit = 'true';
                 select.dataset.customSelectDisplay = select.style.display;
                 select.style.display = 'none';
 
                 const wrapper = document.createElement('div');
                 wrapper.className = 'custom-select-wrapper min-w-0 max-w-full';
+                if (compact) wrapper.classList.add('custom-select-wrapper--compact');
                 if (select.classList.contains('w-full')) wrapper.classList.add('w-full');
                 if (select.classList.contains('flex-1')) wrapper.classList.add('flex-1');
 
                 const trigger = document.createElement('button');
                 trigger.type = 'button';
-                trigger.className = 'w-full min-h-11 md:min-h-0 py-2.5 px-3 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-white/10 rounded-xl text-xs font-medium text-left flex items-center justify-between transition-all hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:ring-2 focus-visible:ring-blue-500';
+                trigger.className = 'custom-select-trigger w-full min-h-11 md:min-h-0 py-2.5 px-3 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-white/10 rounded-xl text-xs font-medium text-left flex items-center justify-between transition-all hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:ring-2 focus-visible:ring-blue-500';
                 trigger.setAttribute('aria-expanded', 'false');
+                trigger.setAttribute('aria-haspopup', 'listbox');
 
-                const iconHtml = getContextIcon(select);
+                const iconHtml = compact ? '' : getContextIcon(select);
                 const placeholderText = getSearchPlaceholder(select);
 
                 const updateTrigger = () => {
@@ -1026,6 +918,7 @@
                         </div>
                     `;
                     trigger.querySelector('.custom-select-label').textContent = labelText;
+                    if (fieldLabel) trigger.setAttribute('aria-label', fieldLabel + ': ' + labelText);
 
                     const clearBtn = trigger.querySelector('.custom-select-clear');
                     if (clearBtn) {
@@ -1050,6 +943,7 @@
                     if (backdrop && backdrop.parentNode) backdrop.remove();
                     trigger.classList.remove('ring-2', 'ring-blue-500', 'border-transparent');
                     trigger.setAttribute('aria-expanded', 'false');
+                    trigger.removeAttribute('aria-controls');
                     const chev = trigger.querySelector('.custom-select-chevron');
                     if (chev) chev.style.transform = '';
                     menu = null;
@@ -1066,9 +960,11 @@
                     if (chev) chev.style.transform = 'rotate(180deg)';
 
                     menu = document.createElement('div');
-                    menu.className = 'custom-select-menu bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-2xl shadow-2xl overflow-hidden flex flex-col';
+                    menu.className = 'custom-select-menu';
+                    if (compact) menu.classList.add('custom-select-menu--compact');
+                    trigger.setAttribute('aria-controls', menuId);
 
-                    const isMobile = window.innerWidth < 768;
+                    const isMobile = !compact && window.innerWidth < 768;
 
                     if (isMobile) {
                         // Modal / Bottom Sheet Style di Perangkat Mobile
@@ -1104,10 +1000,10 @@
                         const rect = trigger.getBoundingClientRect();
                         const spaceBelow = window.innerHeight - rect.bottom - 12;
                         const spaceAbove = rect.top - 12;
-                        const preferredHeight = Math.min(320, select.options.length * 40 + (select.options.length > 5 ? 58 : 16));
+                        const preferredHeight = Math.min(320, select.options.length * (compact ? 34 : 40) + (select.options.length > 5 ? 58 : 16));
 
                         let left = rect.left;
-                        let width = Math.max(rect.width, 240);
+                        const width = Math.min(window.innerWidth - 24, Math.max(rect.width, compact ? 136 : 240));
                         if (left + width > window.innerWidth - 12) {
                             left = Math.max(12, window.innerWidth - width - 12);
                         }
@@ -1116,13 +1012,13 @@
                         menu.style.left = left + 'px';
                         menu.style.zIndex = '99999';
 
-                        if (spaceBelow < 200 && spaceAbove > spaceBelow) {
-                            const actualMaxHeight = Math.min(preferredHeight, Math.max(160, spaceAbove));
+                        if (spaceBelow < preferredHeight && spaceAbove > spaceBelow) {
+                            const actualMaxHeight = Math.min(preferredHeight, Math.max(0, spaceAbove));
                             menu.style.bottom = (window.innerHeight - rect.top + 6) + 'px';
                             menu.style.top = 'auto';
                             menu.style.maxHeight = actualMaxHeight + 'px';
                         } else {
-                            const actualMaxHeight = Math.min(preferredHeight, Math.max(160, spaceBelow));
+                            const actualMaxHeight = Math.min(preferredHeight, Math.max(0, spaceBelow));
                             menu.style.top = (rect.bottom + 6) + 'px';
                             menu.style.bottom = 'auto';
                             menu.style.maxHeight = actualMaxHeight + 'px';
@@ -1146,6 +1042,9 @@
                     }
 
                     const optionsContainer = document.createElement('div');
+                    optionsContainer.id = menuId;
+                    optionsContainer.setAttribute('role', 'listbox');
+                    optionsContainer.setAttribute('aria-label', fieldLabel || 'Pilihan');
                     optionsContainer.className = 'custom-select-options flex-1 min-h-0 overflow-y-auto divide-y divide-slate-100 dark:divide-white/5 custom-scrollbar p-1 overscroll-contain';
                     optionsContainer.addEventListener('wheel', (e) => {
                         e.stopPropagation();
@@ -1165,7 +1064,10 @@
                             const item = document.createElement('button');
                             item.type = 'button';
                             item.disabled = opt.disabled || Boolean(opt.closest('optgroup')?.disabled);
-                            item.className = 'w-full text-left px-3 py-2.5 md:py-2 rounded-lg text-xs flex items-center justify-between transition-colors min-h-11 md:min-h-10 select-none disabled:opacity-50 ' +
+                            item.tabIndex = -1;
+                            item.setAttribute('role', 'option');
+                            item.setAttribute('aria-selected', String(isSelected));
+                            item.className = 'custom-select-option w-full text-left px-3 py-2.5 md:py-2 rounded-lg text-xs flex items-center justify-between transition-colors min-h-11 md:min-h-10 select-none disabled:opacity-50 ' +
                                 (isSelected
                                     ? 'bg-blue-600/10 text-blue-600 dark:bg-blue-500/20 dark:text-white font-bold'
                                     : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 active:bg-blue-50 dark:active:bg-slate-800');
@@ -1183,6 +1085,7 @@
                                 select.value = opt.value;
                                 updateTrigger();
                                 closeMenu();
+                                trigger.focus();
                                 select.dispatchEvent(new Event('change', { bubbles: true }));
                             });
                             optionsContainer.appendChild(item);
@@ -1210,23 +1113,39 @@
                     }
                     backdrop.style.zIndex = '99998';
                     backdrop.addEventListener('click', closeMenu);
+                    const enabledOptions = () => [...optionsContainer.querySelectorAll('[role="option"]:not(:disabled)')];
                     menu.addEventListener('keydown', (event) => {
-                        if (event.key === 'Escape') {
-                            event.stopPropagation();
+                        if (event.key === 'Escape' || event.key === 'Tab') {
+                            if (event.key === 'Escape') {
+                                event.preventDefault();
+                                event.stopPropagation();
+                            }
                             closeMenu();
                             trigger.focus();
+                            return;
                         }
+
+                        const keys = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
+                        if (!keys.includes(event.key) || (event.target === searchInput && ['Home', 'End'].includes(event.key))) return;
+                        const items = enabledOptions();
+                        const index = items.indexOf(document.activeElement);
+                        const next = event.key === 'Home' ? 0
+                            : event.key === 'End' ? items.length - 1
+                            : event.key === 'ArrowDown' ? Math.min(items.length - 1, index + 1)
+                            : index < 0 ? items.length - 1 : Math.max(0, index - 1);
+                        event.preventDefault();
+                        items[next]?.focus();
                     });
 
                     document.body.appendChild(backdrop);
                     document.body.appendChild(menu);
 
-                    // Hanya fokus otomatis pada desktop agar keyboard ponsel tidak muncul tiba-tiba
-                    if (searchInput && window.innerWidth >= 768) {
-                        setTimeout(() => searchInput.focus(), 25);
-                        searchInput.addEventListener('input', (e) => renderOptions(e.target.value));
-                    } else if (searchInput) {
-                        searchInput.addEventListener('input', (e) => renderOptions(e.target.value));
+                    searchInput?.addEventListener('input', (e) => renderOptions(e.target.value));
+                    if (searchInput && !isMobile) {
+                        searchInput.focus();
+                    } else {
+                        const items = enabledOptions();
+                        (items.find(item => item.getAttribute('aria-selected') === 'true') || items[0])?.focus();
                     }
                 };
 
@@ -1236,9 +1155,9 @@
                 });
 
                 trigger.addEventListener('keydown', (e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
+                    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
                         e.preventDefault();
-                        if (menu) closeMenu(); else openMenu();
+                        if (!menu) openMenu();
                     } else if (e.key === 'Escape') {
                         closeMenu();
                     }
@@ -1262,16 +1181,48 @@
                     syncDisabled();
                 });
                 selectObserver.observe(select, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled'] });
-                select.addEventListener('custom-select:refresh', () => {
+                const sync = () => {
                     updateTrigger();
                     syncDisabled();
+                };
+                let validationHint = null;
+                const focusInvalid = (event) => {
+                    if (!trigger.getClientRects().length) return;
+                    event.preventDefault();
+                    if (!validationHint) {
+                        validationHint = document.createElement('p');
+                        validationHint.id = menuId + '-error';
+                        validationHint.className = 'mt-1 text-xs text-red-600 dark:text-red-400';
+                        validationHint.setAttribute('role', 'alert');
+                        wrapper.appendChild(validationHint);
+                    }
+                    validationHint.textContent = select.validationMessage;
+                    trigger.setAttribute('aria-invalid', 'true');
+                    trigger.setAttribute('aria-describedby', validationHint.id);
+                    trigger.focus();
+                };
+                const syncChange = () => {
+                    trigger.removeAttribute('aria-invalid');
+                    trigger.removeAttribute('aria-describedby');
+                    validationHint?.remove();
+                    validationHint = null;
+                    sync();
+                };
+                select.addEventListener('custom-select:refresh', sync);
+                select.addEventListener('invalid', focusInvalid);
+                select.addEventListener('change', syncChange);
+                cleanup.set(select, () => {
+                    selectObserver.disconnect();
+                    select.removeEventListener('custom-select:refresh', sync);
+                    select.removeEventListener('invalid', focusInvalid);
+                    select.removeEventListener('change', syncChange);
                 });
             };
 
             const init = () => {
-                const candidates = document.querySelectorAll('select.tom-select, form[method="GET"] select, .filter-card select');
+                const candidates = document.querySelectorAll('select[name="per_page"], select[data-custom-select], select.tom-select, form[method="GET"] select, .filter-card select');
                 candidates.forEach(select => {
-                    if (!select.matches('[data-custom-select-init], [data-no-custom-select], [name="per_page"]')) {
+                    if (!select.matches('[data-custom-select-init], [data-no-custom-select]')) {
                         enhance(select);
                     }
                 });
@@ -1290,6 +1241,8 @@
             document.addEventListener('turbo:before-cache', () => {
                 closeActiveMenu?.();
                 document.querySelectorAll('select[data-custom-select-init]').forEach(select => {
+                    cleanup.get(select)?.();
+                    cleanup.delete(select);
                     const wrapper = select.nextElementSibling;
                     if (wrapper?.classList.contains('custom-select-wrapper')) wrapper.remove();
                     select.style.display = select.dataset.customSelectDisplay;

@@ -144,6 +144,10 @@ class HutangController extends Controller
                 ->firstOrFail();
         }
 
+        if ($alasan = $kendaraan->alasanBlokirTransaksi()) {
+            return back()->with('error', $alasan);
+        }
+
         if ($kendaraan->saldo < $hutang->jumlah_bon) {
             return back()->with('error', 'Saldo kendaraan tidak mencukupi untuk membayar hutang ini. Saldo: ' . $kendaraan->saldo . ' L, Jumlah BON: ' . $hutang->jumlah_bon . ' L');
         }

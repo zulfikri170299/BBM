@@ -525,6 +525,10 @@ class KendaraanController extends Controller
             return back()->with('error', 'Password Top Up salah! Transaksi dibatalkan.');
         }
 
+        if ($alasan = $kendaraan->alasanBlokirTransaksi()) {
+            return back()->with('error', $alasan);
+        }
+
         try {
             DB::beginTransaction();
 

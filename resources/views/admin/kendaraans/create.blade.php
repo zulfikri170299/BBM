@@ -27,7 +27,7 @@
         @endif
 
         <!-- Form Card -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-white/10 shadow-sm overflow-hidden">
+        <div class="max-w-4xl bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-white/10 shadow-sm overflow-hidden">
             <div class="px-3 py-3 sm:px-6 sm:py-5 border-b border-slate-200 dark:border-white/5 bg-gradient-to-r from-indigo-500 to-purple-600">
                 <div class="flex items-center gap-3">
                     <div class="p-2 bg-white/20 rounded-xl">
@@ -40,7 +40,7 @@
                 </div>
             </div>
 
-            <form action="{{ route('admin.kendaraans.store') }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-2 gap-x-2 gap-y-3 p-3 sm:block sm:space-y-5 sm:p-6">
+            <form action="{{ route('admin.kendaraans.store') }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 gap-4 p-3 sm:grid-cols-2 sm:p-6">
                 @csrf
 
                 <!-- Pilih Satker -->

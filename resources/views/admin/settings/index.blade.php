@@ -70,11 +70,11 @@
                                 </div>
                                 <div>
                                     <h3 class="text-sm font-bold text-slate-900 dark:text-white">Hak Akses Kendaraan Satker</h3>
-                                    <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Kontrol kewenangan input, edit, dan import data kendaraan.</p>
+                                    <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Atur akses data kendaraan dan kelengkapan untuk transaksi BBM.</p>
                                 </div>
                             </div>
                             <span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-[10px] font-bold rounded-lg border border-slate-200 dark:border-white/5">
-                                3 Modul
+                                4 Pengaturan
                             </span>
                         </div>
 
@@ -133,6 +133,25 @@
                                 <label class="relative inline-flex items-center cursor-pointer shrink-0 select-none">
                                     <input type="checkbox" name="satker_can_import_kendaraan" value="1" class="sr-only peer" {{ ($settings['satker_can_import_kendaraan'] ?? '1') == '1' ? 'checked' : '' }}>
                                     <div class="w-11 h-6 bg-slate-200 dark:bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all after:shadow-sm peer-checked:bg-indigo-600"></div>
+                                </label>
+                            </div>
+                            <div class="flex items-center justify-between p-3.5 rounded-xl border border-slate-200/80 dark:border-white/5 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition">
+                                <div class="flex items-center gap-3 pr-3">
+                                    <div class="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 border border-amber-100 dark:border-amber-500/20">
+                                        <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v4m0 4h.01M10.3 4.5l-8 14A1 1 0 0 0 3.2 20h17.6a1 1 0 0 0 .9-1.5l-8-14a2 2 0 0 0-3.4 0Z"/>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <h4 id="label-blokir-kendaraan" class="text-xs font-bold text-slate-900 dark:text-white">Blokir Transaksi Kendaraan Belum Lengkap</h4>
+                                        <p id="keterangan-blokir-kendaraan" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Kendaraan tetap terlihat dan dapat menerima top up serta transfer antar kendaraan. Penggunaan saldo diblokir sampai data wajib lengkap dan disetujui.</p>
+                                    </div>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer shrink-0 select-none">
+                                    <input type="checkbox" name="blokir_transaksi_kendaraan_tidak_lengkap" value="1" class="sr-only peer"
+                                        aria-labelledby="label-blokir-kendaraan" aria-describedby="keterangan-blokir-kendaraan"
+                                        @checked((string) ($settings['blokir_transaksi_kendaraan_tidak_lengkap'] ?? '0') === '1')>
+                                    <div class="w-11 h-6 bg-slate-200 dark:bg-slate-700 peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-500 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all after:shadow-sm peer-checked:bg-indigo-600"></div>
                                 </label>
                             </div>
                         </div>

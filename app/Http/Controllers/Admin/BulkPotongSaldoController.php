@@ -59,10 +59,17 @@ class BulkPotongSaldoController extends Controller
 
             $successCount = 0;
             $failCount = 0;
+            $jumlahDiblokir = 0;
+            $aturanAktif = \App\Models\Setting::blokirKendaraanTidakLengkapAktif();
 
             $entities = Kendaraan::whereIn('id', $ids)->get();
 
             foreach ($entities as $entity) {
+                if ($entity->alasanBlokirTransaksi($aturanAktif)) {
+                    $jumlahDiblokir++;
+                    continue;
+                }
+
                 $potong = min($jumlah, $entity->saldo);
                 
                 if ($potong <= 0) {
@@ -114,7 +121,15 @@ class BulkPotongSaldoController extends Controller
 
             DB::commit();
 
-            return back()->with('success', "Berhasil memotong saldo {$successCount} kendaraan. " . ($failCount > 0 ? "Gagal: {$failCount} (Saldo 0)." : ""));
+            $pesan = "Berhasil memotong saldo {$successCount} kendaraan.";
+            if ($failCount) {
+                $pesan .= " {$failCount} kendaraan dilewati karena saldo 0.";
+            }
+            if ($jumlahDiblokir) {
+                $pesan .= " {$jumlahDiblokir} kendaraan diblokir karena data belum lengkap.";
+            }
+
+            return back()->with($successCount ? 'success' : 'error', $pesan);
 
         } catch (\Exception $e) {
             DB::rollBack();

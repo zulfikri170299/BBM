@@ -12,8 +12,8 @@
         </div>
 
         <!-- Form Card -->
-        <div class="max-w-2xl">
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-white/10 shadow-sm p-8">
+        <div class="max-w-4xl">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-white/10 shadow-sm p-3 sm:p-8">
                 <!-- Info -->
                 <div class="mb-6 p-4 bg-amber-50 border border-amber-100 rounded-xl">
                     <div class="flex items-center gap-3">
@@ -27,12 +27,12 @@
                     </div>
                 </div>
 
-                <form action="{{ route('satker.kendaraans.update', $kendaraan) }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+                <form action="{{ route('satker.kendaraans.update', $kendaraan) }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     @csrf
                     @method('PUT')
 
                     @if(!empty($usulanEdit))
-                        <p class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+                        <p class="col-span-full rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
                             @if($kendaraan->status_approval === 'ditolak')
                                 Form ini menampilkan isian pengajuan yang ditolak. Perbaiki isian sebelum mengajukan ulang.
                             @else
@@ -44,7 +44,7 @@
                     @include('satker.kendaraans.form-identitas', ['kunciBbm' => $kendaraan->saldo > 0])
 
                     <!-- Submit -->
-                    <div class="flex items-center gap-3 pt-4">
+                    <div class="col-span-full flex items-center gap-3 pt-4">
                         <button type="submit" class="px-4 py-3 bg-gradient-to-r from-amber-500 to-amber-600 text-white font-bold rounded-xl shadow-lg shadow-amber-500/30 hover:shadow-amber-500/50 transition-all duration-300 hover:-translate-y-0.5">
                             <span class="flex items-center gap-2">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>

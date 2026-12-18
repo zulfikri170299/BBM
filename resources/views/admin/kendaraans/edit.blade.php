@@ -23,8 +23,8 @@
         @endif
 
         <!-- Form Card -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-white/10 shadow-sm overflow-hidden">
-            <div class="px-6 py-5 border-b border-slate-200 dark:border-white/5 bg-gradient-to-r from-amber-500 to-orange-600">
+        <div class="max-w-4xl bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-white/10 shadow-sm overflow-hidden">
+            <div class="px-3 py-3 sm:px-6 sm:py-5 border-b border-slate-200 dark:border-white/5 bg-gradient-to-r from-amber-500 to-orange-600">
                 <div class="flex items-center gap-3">
                     <div class="p-2 bg-white/20 rounded-xl">
                         <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
@@ -36,17 +36,17 @@
                 </div>
             </div>
 
-            <form action="{{ route('admin.kendaraans.update', $kendaraan) }}" method="POST" enctype="multipart/form-data" class="p-6 space-y-5">
+            <form action="{{ route('admin.kendaraans.update', $kendaraan) }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 gap-4 p-3 sm:grid-cols-2 sm:p-6">
                 @csrf
                 @method('PUT')
+
+                @include('satker.kendaraans.form-identitas', ['kunciBbm' => false])
 
                 <!-- Kode Kendaraan (Read Only) -->
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Kode Kendaraan</label>
                     <input type="text" value="{{ $kendaraan->kode_kendaraan ?? '-' }}" disabled class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border-2 border-slate-200 dark:border-white/10 rounded-xl text-sm font-mono font-bold text-indigo-600 cursor-not-allowed">
                 </div>
-
-                @include('satker.kendaraans.form-identitas', ['kunciBbm' => false])
 
                 <!-- PIN -->
                 <div>
@@ -55,7 +55,7 @@
                 </div>
 
                 <!-- Submit -->
-                <div class="flex gap-3 pt-2">
+                <div class="col-span-full flex gap-3 pt-2">
                     <a href="{{ route('admin.kendaraans.index') }}" class="flex-1 px-4 py-3 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-semibold rounded-xl hover:bg-slate-200 transition-colors text-center">Batal</a>
                     <button type="submit" class="flex-1 px-4 py-3 bg-gradient-to-r from-amber-500 to-orange-600 text-white font-bold rounded-xl hover:from-amber-600 hover:to-orange-700 shadow-lg shadow-amber-500/30 transition-all hover:-translate-y-0.5">
                         ✏️ Update Kendaraan

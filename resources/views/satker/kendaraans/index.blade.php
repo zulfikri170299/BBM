@@ -1,4 +1,13 @@
 <x-app-layout>
+    @php
+        $blokirKendaraanAktif = \App\Models\Setting::blokirKendaraanTidakLengkapAktif();
+        $kendaraanTransfer = $availableKendaraans->map(fn ($kendaraan) => [
+            'id' => $kendaraan->id,
+            'no_polisi' => $kendaraan->no_polisi,
+            'jenis_bbm' => $kendaraan->jenis_bbm,
+            'saldo' => $kendaraan->saldo,
+        ]);
+    @endphp
     <div class="max-w-7xl mx-auto p-3 sm:p-6 lg:p-8 space-y-5 sm:space-y-6" x-data="{ 
         showTransferModal: {{ (request('open_transfer') || request('transfer')) ? 'true' : 'false' }}, 
         showMonthlyReportModal: false,
@@ -11,7 +20,7 @@
         kendaraanOpen: false,
         kendaraanSelected: null,
         kendaraanLabel: '',
-        kendaraans: {{ json_encode($availableKendaraans->map(fn($k) => ['id' => $k->id, 'no_polisi' => $k->no_polisi, 'jenis_bbm' => $k->jenis_bbm, 'saldo' => $k->saldo])) }},
+        kendaraans: @js($kendaraanTransfer),
         get filteredKendaraans() {
             if (!this.kendaraanSearch) return this.kendaraans;
             const q = this.kendaraanSearch.toLowerCase();

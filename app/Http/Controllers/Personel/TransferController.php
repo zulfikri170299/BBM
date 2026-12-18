@@ -86,6 +86,10 @@ class TransferController extends Controller
                 return back()->with('error', 'Kendaraan harus berada dalam satu Satker.');
             }
 
+            if ($alasan = $receiverKendaraan->alasanBlokirTransaksi()) {
+                return back()->with('error', $alasan);
+            }
+
             if ($sender->jenis_bbm !== $receiverKendaraan->jenis_bbm) {
                  return back()->with('error', 'Jenis BBM kendaraan (' . $receiverKendaraan->jenis_bbm . ') tidak cocok dengan BBM Anda (' . $sender->jenis_bbm . ').');
             }

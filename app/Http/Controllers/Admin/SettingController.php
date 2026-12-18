@@ -20,6 +20,7 @@ class SettingController extends Controller
     public function update(Request $request)
     {
         $request->validate([
+            Setting::BLOKIR_KENDARAAN_TIDAK_LENGKAP => 'sometimes|boolean',
             'mobile_hero_image' => 'nullable|image|mimes:jpeg,png,jpg,webp,svg|max:4096',
             'login_background_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:8192'
         ], [
@@ -141,6 +142,7 @@ class SettingController extends Controller
             'satker_can_create_kendaraan', 
             'satker_can_edit_kendaraan',
             'satker_can_import_kendaraan',
+            Setting::BLOKIR_KENDARAAN_TIDAK_LENGKAP,
             'is_satker_enabled'
         ];
         // Pastikan modul personel selalu nonaktif

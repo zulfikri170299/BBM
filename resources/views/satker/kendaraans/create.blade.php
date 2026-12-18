@@ -12,7 +12,7 @@
         </div>
 
         <!-- Form Card -->
-        <div class="max-w-2xl">
+        <div class="max-w-4xl">
             <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-white/10 shadow-sm p-3 sm:p-8">
                 <!-- Auto-generate Info -->
                 <div class="mb-3 sm:mb-6 p-2.5 sm:p-4 bg-indigo-50 border border-indigo-100 rounded-xl">
@@ -27,7 +27,7 @@
                     </div>
                 </div>
 
-                <form action="{{ route('satker.kendaraans.store') }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-2 gap-x-2 gap-y-3 sm:block sm:space-y-6">
+                <form action="{{ route('satker.kendaraans.store') }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     @csrf
 
                     @include('satker.kendaraans.form-identitas')
