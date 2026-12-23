@@ -172,39 +172,12 @@
                 </div>
             </div>
 
-            <!-- Card 4: Total Transaksi (Vibrant Ruby / Crimson Gradient) -->
-            <div class="relative overflow-hidden rounded-xl sm:rounded-2xl bg-gradient-to-br from-rose-600 via-rose-700 to-red-900 text-white p-3 sm:p-5 shadow-md sm:shadow-lg shadow-rose-500/20 border border-rose-400/30 hover:shadow-xl hover:shadow-rose-500/30 hover:-translate-y-0.5 transition-all duration-300 group flex flex-col justify-between">
-                <div class="absolute -top-10 -right-10 w-32 h-32 bg-amber-400/20 rounded-full blur-2xl group-hover:scale-125 transition-transform duration-500 pointer-events-none"></div>
-                <div class="relative z-10">
-                    <div class="flex items-center justify-between">
-                        <div class="w-8 h-8 sm:w-11 sm:h-11 rounded-lg sm:rounded-2xl bg-white/20 backdrop-blur-md border border-white/30 text-white flex items-center justify-center shrink-0 shadow-inner">
-                            <svg class="w-4 h-4 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                            </svg>
-                        </div>
-                        <a href="{{ route('admin.riwayat.index') }}"
-                            class="relative z-20 cursor-pointer inline-flex items-center gap-1 text-[9px] sm:text-[11px] font-extrabold text-rose-100 hover:text-white bg-white/15 hover:bg-white/25 border border-white/20 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg backdrop-blur-sm transition-all uppercase tracking-wider">
-                            Riwayat
-                            <svg class="w-2.5 h-2.5 sm:w-3 sm:h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
-                        </a>
-                    </div>
-                    <div class="mt-2.5 sm:mt-4">
-                        <span class="text-[9px] sm:text-[11px] font-bold text-rose-100/90 uppercase tracking-wider block truncate">Total Transaksi BBM</span>
-                        <div class="mt-0.5 sm:mt-1 flex items-baseline gap-1 sm:gap-2">
-                            <span class="text-xl sm:text-4xl font-black text-white tabular-nums">
-                                {{ number_format($stats['totalTransaksi'], 0, ',', '.') }}
-                            </span>
-                            <span class="text-[10px] sm:text-xs font-extrabold text-rose-200">Log</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="relative z-10 mt-3 sm:mt-5 pt-2 sm:pt-3.5 border-t border-white/20 flex items-center justify-between text-[10px] sm:text-xs text-rose-100/90">
-                    <span>Vol: <strong class="text-white">{{ number_format($stats['totalLiter'] ?? 0, 0, ',', '.') }} L</strong></span>
-                    <span class="hidden sm:inline">Bon: <strong class="text-amber-200 bg-white/15 px-2 py-0.5 rounded-full border border-white/20">{{ number_format(($stats['totalHutangPertamax'] ?? 0) + ($stats['totalHutangDex'] ?? 0), 0, ',', '.') }} L</strong></span>
-                </div>
-            </div>
+            <x-bbm-transaction-card
+                :history-url="route('admin.riwayat.index')"
+                :transaction-count="$stats['totalTransaksi']"
+                :volume="number_format($stats['totalLiter'] ?? 0, 0, ',', '.')"
+                :debt="number_format(($stats['totalHutangPertamax'] ?? 0) + ($stats['totalHutangDex'] ?? 0), 0, ',', '.')"
+            />
         </div>
 
         @if(in_array(auth()->user()->role, ['super_admin', 'kasubbag']))

@@ -2,18 +2,6 @@
     <div class="p-3 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 w-full max-w-full overflow-x-hidden font-sans">
 
         @php
-            // Perhitungan Persentase Saldo BBM
-            $totalSaldoAll = ($saldoKendaraanPerBbm['Pertamax'] ?? 0) + ($saldoKendaraanPerBbm['Pertamina Dex'] ?? 0);
-            $persenPertamax = $totalSaldoAll > 0 ? round((($saldoKendaraanPerBbm['Pertamax'] ?? 0) / $totalSaldoAll) * 100, 1) : 0;
-            $persenDex = $totalSaldoAll > 0 ? round((($saldoKendaraanPerBbm['Pertamina Dex'] ?? 0) / $totalSaldoAll) * 100, 1) : 0;
-
-            // Perhitungan Persentase Armada
-            $totalArmadaAll = (int) $rodaR2 + (int) $rodaR4 + (int) $rodaR6 + (int) $rodaNon;
-            $persenR2 = $totalArmadaAll > 0 ? round(($rodaR2 / $totalArmadaAll) * 100) : 0;
-            $persenR4 = $totalArmadaAll > 0 ? round(($rodaR4 / $totalArmadaAll) * 100) : 0;
-            $persenR6 = $totalArmadaAll > 0 ? round(($rodaR6 / $totalArmadaAll) * 100) : 0;
-            $persenNon = $totalArmadaAll > 0 ? round(($rodaNon / $totalArmadaAll) * 100) : 0;
-
             // Konsumsi Total 7 Hari & Quick Stats
             $totalPertamax7Hari = 0;
             $totalDex7Hari = 0;
@@ -91,287 +79,71 @@
         {{-- ═══════════════════════════════════════════════════════════════════
              SECTION 2: 4-CARD BENTO GRID (2 KOLOM DI MOBILE, 4 DI DESKTOP)
         ═══════════════════════════════════════════════════════════════════ --}}
-        <div class="grid grid-cols-2 xl:grid-cols-4 gap-2 sm:gap-4 lg:gap-5 items-stretch">
+        <div class="grid grid-cols-2 auto-rows-fr xl:grid-cols-4 gap-2 sm:gap-4 lg:gap-5 [&>*]:sm:min-h-56">
 
-            {{-- ── CARD 1: TOTAL TRANSAKSI BBM (Vibrant Cyan Theme) ── --}}
-            <div class="relative overflow-hidden rounded-xl sm:rounded-2xl bg-gradient-to-br from-cyan-50/90 via-white to-teal-50/60 dark:from-cyan-950/70 dark:via-slate-900/95 dark:to-slate-950 border border-cyan-200/80 dark:border-cyan-500/30 p-2.5 sm:p-5 shadow-sm shadow-cyan-900/5 dark:shadow-lg dark:shadow-cyan-950/30 hover:border-cyan-400/80 hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between">
-                {{-- Ambient Multi-layer Glow --}}
-                <div class="absolute -top-14 -right-14 w-40 h-40 bg-cyan-400/15 dark:bg-cyan-500/20 rounded-full blur-3xl group-hover:scale-125 transition-transform duration-500 pointer-events-none"></div>
-                <div class="absolute -bottom-10 -left-10 w-32 h-32 bg-blue-500/10 dark:bg-blue-600/15 rounded-full blur-2xl pointer-events-none"></div>
-                <div class="absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-cyan-500 via-teal-400 to-transparent"></div>
+            <x-bbm-transaction-card
+                :history-url="route('satker.riwayat.index')"
+                :transaction-count="$totalTransaksi"
+                :volume="rtrim(rtrim(number_format($totalLiterTransaksi, 1, ',', '.'), '0'), ',')"
+                :debt="rtrim(rtrim(number_format($totalHutang, 2, ',', '.'), '0'), ',')"
+            />
 
-                <div class="space-y-2 sm:space-y-3.5">
-                    {{-- Header Kartu --}}
-                    <div class="flex items-center justify-between gap-1">
-                        <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
-                            <div class="w-6 h-6 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-cyan-100 border border-cyan-300/80 text-cyan-700 dark:bg-cyan-500/20 dark:border-cyan-400/40 dark:text-cyan-300 flex items-center justify-center shrink-0 shadow-sm shadow-cyan-500/10 group-hover:scale-105 transition-transform">
-                                <svg class="w-3 h-3 sm:w-4.5 sm:h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                                </svg>
-                            </div>
-                            <div class="min-w-0">
-                                <span class="hidden sm:block text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-cyan-600 dark:text-cyan-400/90 truncate">Aktivitas</span>
-                                <h3 class="text-[11px] sm:text-xs font-black text-slate-800 dark:text-white truncate">Transaksi</h3>
-                            </div>
+            <x-dashboard-summary-card
+                label="Hutang BBM"
+                :value="rtrim(rtrim(number_format($totalHutang, 2, ',', '.'), '0'), ',')"
+                unit="Liter"
+                :href="route('satker.hutang.index')"
+                action="Kelola"
+                icon-path="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                theme="blue"
+            >
+                <dl class="grid grid-cols-2 gap-1 sm:gap-2 text-center">
+                    @foreach (['Pertamax', 'Pertamina Dex'] as $jenis)
+                        <div class="rounded-md border border-white/15 bg-black/15 px-1 py-1 sm:py-1.5">
+                            <dt class="text-[8px] sm:text-[10px] font-bold">{{ $jenis }}</dt>
+                            <dd class="font-black tabular-nums text-white">{{ rtrim(rtrim(number_format($hutangPerBbm[$jenis] ?? 0, 2, ',', '.'), '0'), ',') }} L</dd>
                         </div>
-                        <a href="{{ route('satker.riwayat.index') }}"
-                            class="inline-flex items-center gap-0.5 sm:gap-1 text-[8px] sm:text-[10px] font-extrabold text-cyan-700 hover:text-cyan-800 dark:text-cyan-300 dark:hover:text-white bg-cyan-100/70 hover:bg-cyan-200/70 dark:bg-cyan-500/15 dark:hover:bg-cyan-500/30 border border-cyan-300/80 dark:border-cyan-400/30 px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded-md sm:rounded-lg transition-all shadow-sm shrink-0">
-                            Riwayat
-                            <svg class="w-2 h-2 sm:w-2.5 sm:h-2.5 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
-                        </a>
-                    </div>
+                    @endforeach
+                </dl>
+            </x-dashboard-summary-card>
 
-                    {{-- Main Metric Number --}}
-                    <div>
-                        <div class="flex items-baseline gap-1.5 sm:gap-2">
-                            <span class="text-xl sm:text-3xl xl:text-4xl font-black text-slate-900 dark:text-white tabular-nums tracking-tight font-outfit drop-shadow-sm">
-                                {{ number_format($totalTransaksi, 0, ',', '.') }}
-                            </span>
-                            <span class="text-[8px] sm:text-[10px] font-black text-cyan-800 dark:text-cyan-300 uppercase tracking-wider bg-cyan-100 dark:bg-cyan-500/20 px-1 py-0.5 sm:px-1.5 rounded sm:rounded-md border border-cyan-300 dark:border-cyan-400/30 shrink-0">
-                                <span class="sm:hidden">Log</span><span class="hidden sm:inline">Log Trx</span>
-                            </span>
+            <x-dashboard-summary-card
+                label="Saldo BBM"
+                :value="rtrim(rtrim(number_format($totalSaldoKendaraan, 1, ',', '.'), '0'), ',')"
+                unit="Liter"
+                :href="route('satker.kendaraans.index')"
+                action="Rincian"
+                icon-path="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+                theme="teal"
+            >
+                <dl class="grid grid-cols-2 gap-1 sm:gap-2 text-center">
+                    @foreach (['Pertamax', 'Pertamina Dex'] as $jenis)
+                        <div class="rounded-md border border-white/15 bg-black/15 px-1 py-1 sm:py-1.5">
+                            <dt class="text-[8px] sm:text-[10px] font-bold">{{ $jenis }}</dt>
+                            <dd class="font-black tabular-nums text-white">{{ rtrim(rtrim(number_format($saldoKendaraanPerBbm[$jenis] ?? 0, 1, ',', '.'), '0'), ',') }} L</dd>
                         </div>
-                    </div>
+                    @endforeach
+                </dl>
+            </x-dashboard-summary-card>
 
-                    {{-- Pengisi Ruang Tengah: 2 Box Rincian Pertamax & Pertamina Dex Terisi --}}
-                    <div class="grid grid-cols-2 gap-1 sm:gap-2 pt-0.5">
-                        <div class="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-blue-50/80 dark:bg-blue-500/10 border border-blue-200/80 dark:border-blue-400/30 flex flex-col justify-between">
-                            <span class="text-[7.5px] sm:text-[9.5px] font-bold text-blue-700 dark:text-blue-300 uppercase tracking-wider flex items-center gap-1 truncate">
-                                <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-sm shrink-0"></span>
-                                Pertamax
-                            </span>
-                            <span class="text-[10.5px] sm:text-sm font-black text-slate-900 dark:text-white font-mono mt-0.5 tabular-nums truncate">
-                                {{ rtrim(rtrim(number_format($transaksiPertamax ?? 0, 1, ',', '.'), '0'), ',') }}<span class="text-[8px] sm:text-[10px] text-blue-600 dark:text-blue-300 font-sans font-bold"> L</span>
-                            </span>
+            <x-dashboard-summary-card
+                label="Tipe Armada"
+                :value="number_format($totalKendaraan, 0, ',', '.')"
+                unit="Unit"
+                :href="route('satker.kendaraans.index')"
+                action="Kelola"
+                icon-path="M3 17V6a1 1 0 011-1h11v12m0-9h3l3 4v5h-2m-4 0H9m-4 0H3m6 0a2 2 0 11-4 0 2 2 0 014 0zm10 0a2 2 0 11-4 0 2 2 0 014 0z"
+                theme="orange"
+            >
+                <dl class="grid grid-cols-4 gap-0.5 sm:gap-1 text-center">
+                    @foreach (['R2' => $rodaR2, 'R4' => $rodaR4, 'R6' => $rodaR6, 'Non' => $rodaNon] as $roda => $jumlah)
+                        <div class="rounded-md border border-white/15 bg-black/15 px-0.5 py-1 sm:py-1.5">
+                            <dt class="text-[8px] sm:text-[10px] font-bold uppercase">{{ $roda }}</dt>
+                            <dd class="font-black tabular-nums text-white">{{ $jumlah }}</dd>
                         </div>
-
-                        <div class="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-emerald-50/80 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-400/30 flex flex-col justify-between">
-                            <span class="text-[7.5px] sm:text-[9.5px] font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider flex items-center gap-1 truncate">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-sm shrink-0"></span>
-                                Pertamina Dex
-                            </span>
-                            <span class="text-[10.5px] sm:text-sm font-black text-slate-900 dark:text-white font-mono mt-0.5 tabular-nums truncate">
-                                {{ rtrim(rtrim(number_format($transaksiDex ?? 0, 1, ',', '.'), '0'), ',') }}<span class="text-[8px] sm:text-[10px] text-emerald-600 dark:text-emerald-300 font-sans font-bold"> L</span>
-                            </span>
-                        </div>
-                    </div>
-                </div>
-
-                {{-- Footer Info Box --}}
-                <div class="mt-2 sm:mt-4 pt-1.5 sm:pt-3 border-t border-slate-200/70 dark:border-cyan-500/20 flex items-center justify-between text-[8px] sm:text-[11px]">
-                    <span class="text-slate-600 dark:text-cyan-200/90 font-medium truncate">
-                        Terisi: <strong class="text-slate-800 dark:text-white font-mono font-bold">{{ rtrim(rtrim(number_format($totalLiterTransaksi, 1, ',', '.'), '0'), ',') }} L</strong>
-                    </span>
-                    <span class="inline-flex items-center gap-1 font-bold text-cyan-800 dark:text-cyan-300 bg-cyan-100 dark:bg-cyan-500/20 px-1.5 py-0.5 rounded border border-cyan-300 dark:border-cyan-400/30 text-[7.5px] sm:text-[10px] shrink-0">
-                        <span class="w-1.5 h-1.5 rounded-full bg-cyan-500 animate-ping"></span> Realtime
-                    </span>
-                </div>
-            </div>
-
-            {{-- ── CARD 2: TOTAL HUTANG / BON BBM (Vibrant Crimson Rose Theme) ── --}}
-            <div class="relative overflow-hidden rounded-xl sm:rounded-2xl bg-gradient-to-br from-rose-50/90 via-white to-pink-50/60 dark:from-rose-950/70 dark:via-slate-900/95 dark:to-slate-950 border border-rose-200/80 dark:border-rose-500/30 p-2.5 sm:p-5 shadow-sm shadow-rose-900/5 dark:shadow-lg dark:shadow-rose-950/30 hover:border-rose-400/80 hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between">
-                {{-- Ambient Multi-layer Glow --}}
-                <div class="absolute -top-14 -right-14 w-40 h-40 bg-rose-400/15 dark:bg-rose-500/20 rounded-full blur-3xl group-hover:scale-125 transition-transform duration-500 pointer-events-none"></div>
-                <div class="absolute -bottom-10 -left-10 w-32 h-32 bg-amber-500/10 dark:bg-amber-500/10 rounded-full blur-2xl pointer-events-none"></div>
-                <div class="absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-rose-500 via-pink-400 to-transparent"></div>
-
-                <div class="space-y-2 sm:space-y-3.5">
-                    {{-- Header Kartu --}}
-                    <div class="flex items-center justify-between gap-1">
-                        <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
-                            <div class="w-6 h-6 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-rose-100 border border-rose-300/80 text-rose-700 dark:bg-rose-500/20 dark:border-rose-400/40 dark:text-rose-300 flex items-center justify-center shrink-0 shadow-sm shadow-rose-500/10 group-hover:scale-105 transition-transform">
-                                <svg class="w-3.5 h-3.5 sm:w-4.5 sm:h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                            </div>
-                            <div class="min-w-0">
-                                <span class="hidden sm:block text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-rose-600 dark:text-rose-400/90 truncate">Tanggungan</span>
-                                <h3 class="text-[11px] sm:text-xs font-black text-slate-800 dark:text-white truncate">Hutang BBM</h3>
-                            </div>
-                        </div>
-                        <a href="{{ route('satker.hutang.index') }}"
-                            class="inline-flex items-center gap-0.5 sm:gap-1 text-[8px] sm:text-[10px] font-extrabold text-rose-700 hover:text-rose-800 dark:text-rose-300 dark:hover:text-white bg-rose-100/70 hover:bg-rose-200/70 dark:bg-rose-500/15 dark:hover:bg-rose-500/30 border border-rose-300/80 dark:border-rose-400/30 px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded-md sm:rounded-lg transition-all shadow-sm shrink-0">
-                            Kelola
-                            <svg class="w-2 h-2 sm:w-2.5 sm:h-2.5 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
-                        </a>
-                    </div>
-
-                    {{-- Main Metric Number --}}
-                    <div>
-                        <div class="flex items-baseline gap-1.5 sm:gap-2">
-                            <span class="text-xl sm:text-3xl xl:text-4xl font-black text-slate-900 dark:text-white tabular-nums tracking-tight font-outfit drop-shadow-sm">
-                                {{ rtrim(rtrim(number_format($totalHutang, 2, ',', '.'), '0'), ',') }}
-                            </span>
-                            <span class="text-[8px] sm:text-[10px] font-black text-rose-800 dark:text-rose-300 uppercase tracking-wider bg-rose-100 dark:bg-rose-500/20 px-1 py-0.5 sm:px-1.5 rounded sm:rounded-md border border-rose-300 dark:border-rose-400/30 shrink-0">
-                                Liter
-                            </span>
-                        </div>
-                    </div>
-
-                    {{-- Pengisi Ruang Tengah: 2 Box Rincian Bon BBM Kompak & Kontras --}}
-                    <div class="grid grid-cols-2 gap-1 sm:gap-2 pt-0.5">
-                        <div class="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-blue-50/80 dark:bg-blue-500/10 border border-blue-200/80 dark:border-blue-400/30 flex flex-col justify-between">
-                            <span class="text-[7.5px] sm:text-[9.5px] font-bold text-blue-700 dark:text-blue-300 uppercase tracking-wider flex items-center gap-1 truncate">
-                                <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-sm shrink-0"></span>
-                                Pertamax
-                            </span>
-                            <span class="text-[10.5px] sm:text-sm font-black text-slate-900 dark:text-white font-mono mt-0.5 tabular-nums truncate">
-                                {{ rtrim(rtrim(number_format($hutangPerBbm['Pertamax'] ?? 0, 0, ',', '.'), '0'), ',') }}<span class="text-[8px] sm:text-[10px] text-blue-600 dark:text-blue-300 font-sans font-bold"> L</span>
-                            </span>
-                        </div>
-
-                        <div class="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-emerald-50/80 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-400/30 flex flex-col justify-between">
-                            <span class="text-[7.5px] sm:text-[9.5px] font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider flex items-center gap-1 truncate">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-sm shrink-0"></span>
-                                Pertamina Dex
-                            </span>
-                            <span class="text-[10.5px] sm:text-sm font-black text-slate-900 dark:text-white font-mono mt-0.5 tabular-nums truncate">
-                                {{ rtrim(rtrim(number_format($hutangPerBbm['Pertamina Dex'] ?? 0, 0, ',', '.'), '0'), ',') }}<span class="text-[8px] sm:text-[10px] text-emerald-600 dark:text-emerald-300 font-sans font-bold"> L</span>
-                            </span>
-                        </div>
-                    </div>
-                </div>
-
-                {{-- Status Alert Bar --}}
-                <div class="mt-2 sm:mt-4 pt-1.5 sm:pt-3 border-t border-slate-200/70 dark:border-rose-500/20 flex items-center justify-between text-[8px] sm:text-[11px]">
-                    <span class="hidden xs:inline text-slate-600 dark:text-rose-200/90 font-medium">Status:</span>
-                    @if($totalHutang > 0)
-                        <span class="inline-flex items-center gap-1 font-black text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-500/20 px-1.5 sm:px-2.5 py-0.5 rounded border border-amber-300 dark:border-amber-400/30 text-[7.5px] sm:text-[10px] shadow-sm ml-auto xs:ml-0 shrink-0">
-                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span> Ada Bon
-                        </span>
-                    @else
-                        <span class="inline-flex items-center gap-1 font-black text-emerald-800 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-500/20 px-1.5 sm:px-2.5 py-0.5 rounded border border-emerald-300 dark:border-emerald-400/30 text-[7.5px] sm:text-[10px] shadow-sm ml-auto xs:ml-0 shrink-0">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Nihil
-                        </span>
-                    @endif
-                </div>
-            </div>
-
-            {{-- ── CARD 3: DIAGRAM SALDO BBM (Interactive Donut & Ratio Bar) ── --}}
-            <div class="relative overflow-hidden rounded-xl sm:rounded-2xl bg-gradient-to-br from-blue-50/90 via-white to-sky-50/60 dark:from-blue-950/50 dark:via-slate-900/95 dark:to-slate-950 border border-blue-200/80 dark:border-blue-500/25 p-2.5 sm:p-5 shadow-sm shadow-blue-900/5 dark:shadow-lg dark:shadow-blue-950/20 hover:border-blue-400/80 hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between">
-                {{-- Ambient Top Glow --}}
-                <div class="absolute -top-16 -right-16 w-36 h-36 bg-blue-400/15 dark:bg-blue-500/20 rounded-full blur-2xl group-hover:scale-125 transition-transform duration-500 pointer-events-none"></div>
-                <div class="absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-blue-500 via-cyan-400 to-transparent"></div>
-
-                <div>
-                    {{-- Header Kartu --}}
-                    <div class="flex items-center justify-between gap-1">
-                        <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
-                            <div class="w-6 h-6 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-blue-100 border border-blue-300/80 text-blue-700 dark:bg-blue-500/20 dark:border-blue-400/40 dark:text-blue-300 flex items-center justify-center shrink-0 shadow-sm shadow-blue-500/10 group-hover:scale-105 transition-transform">
-                                <svg class="w-3 h-3 sm:w-4.5 sm:h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                                </svg>
-                            </div>
-                            <div class="min-w-0">
-                                <span class="hidden sm:block text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-blue-600 dark:text-blue-400/90 truncate">Ketersediaan</span>
-                                <h3 class="text-[11px] sm:text-xs font-black text-slate-800 dark:text-white truncate">Saldo BBM</h3>
-                            </div>
-                        </div>
-                        <a href="{{ route('satker.kendaraans.index') }}"
-                            class="inline-flex items-center gap-0.5 sm:gap-1 text-[8px] sm:text-[10px] font-extrabold text-blue-700 hover:text-blue-800 dark:text-blue-300 dark:hover:text-white bg-blue-100/70 hover:bg-blue-200/70 dark:bg-blue-500/15 dark:hover:bg-blue-500/30 border border-blue-300/80 dark:border-blue-400/30 px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded-md sm:rounded-lg transition-all shadow-sm shrink-0">
-                            Rincian
-                            <svg class="w-2 h-2 sm:w-2.5 sm:h-2.5 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
-                        </a>
-                    </div>
-
-                    {{-- Modern Donut Chart Container --}}
-                    <div class="w-full flex items-center justify-center py-0.5 sm:py-1 relative">
-                        <div id="fuelDonutChart" class="w-full max-w-[112px] sm:max-w-[144px] min-h-[108px] sm:min-h-[136px]"></div>
-                    </div>
-                </div>
-
-                {{-- Modern Segmented Ratio Bar & Micro Stats --}}
-                <div class="mt-1 sm:mt-2 pt-1.5 sm:pt-3 border-t border-slate-200/70 dark:border-blue-500/20 space-y-1 sm:space-y-2">
-                    {{-- Visual Ratio Bar --}}
-                    <div class="w-full h-1 sm:h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden flex">
-                        <div class="bg-blue-500 h-full transition-all duration-700" style="width: {{ $persenPertamax }}%"></div>
-                        <div class="bg-emerald-500 h-full transition-all duration-700" style="width: {{ $persenDex }}%"></div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-1 sm:gap-2 text-[9px] sm:text-[11px]">
-                        <div class="flex flex-col justify-between p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-blue-50/80 dark:bg-blue-500/10 border border-blue-200/80 dark:border-blue-400/20">
-                            <span class="inline-flex items-center gap-1 font-bold text-blue-700 dark:text-blue-300 text-[7.5px] sm:text-[9.5px] truncate">
-                                <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0"></span> Pertamax
-                            </span>
-                            <span class="font-black text-slate-900 dark:text-white font-mono text-[10.5px] sm:text-xs mt-0.5 truncate">
-                                {{ rtrim(rtrim(number_format($saldoKendaraanPerBbm['Pertamax'] ?? 0, 0, ',', '.'), '0'), ',') }} L
-                            </span>
-                        </div>
-                        <div class="flex flex-col justify-between p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-emerald-50/80 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-400/20">
-                            <span class="inline-flex items-center gap-1 font-bold text-emerald-700 dark:text-emerald-300 text-[7.5px] sm:text-[9.5px] truncate">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span> Pertamina Dex
-                            </span>
-                            <span class="font-black text-slate-900 dark:text-white font-mono text-[10.5px] sm:text-xs mt-0.5 truncate">
-                                {{ rtrim(rtrim(number_format($saldoKendaraanPerBbm['Pertamina Dex'] ?? 0, 0, ',', '.'), '0'), ',') }} L
-                            </span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {{-- ── CARD 4: DIAGRAM TIPE RODA (Interactive Fleet Donut & Badges) ── --}}
-            <div class="relative overflow-hidden rounded-xl sm:rounded-2xl bg-gradient-to-br from-purple-50/90 via-white to-violet-50/60 dark:from-purple-950/50 dark:via-slate-900/95 dark:to-slate-950 border border-purple-200/80 dark:border-purple-500/25 p-2.5 sm:p-5 shadow-sm shadow-purple-900/5 dark:shadow-lg dark:shadow-purple-950/20 hover:border-purple-400/80 hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between">
-                {{-- Ambient Top Glow --}}
-                <div class="absolute -top-16 -right-16 w-36 h-36 bg-purple-400/15 dark:bg-purple-500/20 rounded-full blur-2xl group-hover:scale-125 transition-transform duration-500 pointer-events-none"></div>
-                <div class="absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-purple-500 via-pink-400 to-transparent"></div>
-
-                <div>
-                    {{-- Header Kartu --}}
-                    <div class="flex items-center justify-between gap-1">
-                        <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
-                            <div class="w-6 h-6 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-purple-100 border border-purple-300/80 text-purple-700 dark:bg-purple-500/20 dark:border-purple-400/40 dark:text-purple-300 flex items-center justify-center shrink-0 shadow-sm shadow-purple-500/10 group-hover:scale-105 transition-transform">
-                                <svg class="w-3 h-3 sm:w-4.5 sm:h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
-                                </svg>
-                            </div>
-                            <div class="min-w-0">
-                                <span class="hidden sm:block text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-purple-600 dark:text-purple-400/90 truncate">Distribusi</span>
-                                <h3 class="text-[11px] sm:text-xs font-black text-slate-800 dark:text-white truncate">Tipe Armada</h3>
-                            </div>
-                        </div>
-                        <a href="{{ route('satker.kendaraans.index') }}"
-                            class="inline-flex items-center gap-0.5 sm:gap-1 text-[8px] sm:text-[10px] font-extrabold text-purple-700 hover:text-purple-800 dark:text-purple-300 dark:hover:text-white bg-purple-100/70 hover:bg-purple-200/70 dark:bg-purple-500/15 dark:hover:bg-purple-500/30 border border-purple-300/80 dark:border-purple-400/30 px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded-md sm:rounded-lg transition-all shadow-sm shrink-0">
-                            Kelola
-                            <svg class="w-2 h-2 sm:w-2.5 sm:h-2.5 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
-                        </a>
-                    </div>
-
-                    {{-- Modern Donut Chart Container --}}
-                    <div class="w-full flex items-center justify-center py-0.5 sm:py-1 relative">
-                        <div id="satkerFleetDonutChart" class="w-full max-w-[112px] sm:max-w-[144px] min-h-[108px] sm:min-h-[136px]"></div>
-                    </div>
-                </div>
-
-                {{-- Segmented Grid Badges R2, R4, R6, NON --}}
-                <div class="mt-1 sm:mt-2 pt-1.5 sm:pt-3 border-t border-slate-200/70 dark:border-purple-500/20 space-y-1 sm:space-y-2">
-                    {{-- Visual Multi-Segment Bar --}}
-                    <div class="w-full h-1 sm:h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden flex">
-                        <div class="bg-emerald-500 h-full" style="width: {{ $persenR2 }}%"></div>
-                        <div class="bg-blue-500 h-full" style="width: {{ $persenR4 }}%"></div>
-                        <div class="bg-amber-500 h-full" style="width: {{ $persenR6 }}%"></div>
-                        <div class="bg-purple-500 h-full" style="width: {{ $persenNon }}%"></div>
-                    </div>
-
-                    <div class="grid grid-cols-4 gap-0.5 sm:gap-1 text-center">
-                        <div class="p-0.5 sm:p-1 rounded bg-emerald-50 border border-emerald-200 dark:bg-emerald-500/15 dark:border-emerald-400/30">
-                            <span class="text-[6.5px] sm:text-[8px] font-black uppercase text-emerald-700 dark:text-emerald-300 block">R2</span>
-                            <span class="text-[8.5px] sm:text-[11px] font-black text-slate-900 dark:text-white font-mono">{{ $rodaR2 }}</span>
-                        </div>
-                        <div class="p-0.5 sm:p-1 rounded bg-blue-50 border border-blue-200 dark:bg-blue-500/15 dark:border-blue-400/30">
-                            <span class="text-[6.5px] sm:text-[8px] font-black uppercase text-blue-700 dark:text-blue-300 block">R4</span>
-                            <span class="text-[8.5px] sm:text-[11px] font-black text-slate-900 dark:text-white font-mono">{{ $rodaR4 }}</span>
-                        </div>
-                        <div class="p-0.5 sm:p-1 rounded bg-amber-50 border border-amber-200 dark:bg-amber-500/15 dark:border-amber-400/30">
-                            <span class="text-[6.5px] sm:text-[8px] font-black uppercase text-amber-700 dark:text-amber-300 block">R6</span>
-                            <span class="text-[8.5px] sm:text-[11px] font-black text-slate-900 dark:text-white font-mono">{{ $rodaR6 }}</span>
-                        </div>
-                        <div class="p-0.5 sm:p-1 rounded bg-purple-50 border border-purple-200 dark:bg-purple-500/15 dark:border-purple-400/30">
-                            <span class="text-[6.5px] sm:text-[8px] font-black uppercase text-purple-700 dark:text-purple-300 block">NON</span>
-                            <span class="text-[8.5px] sm:text-[11px] font-black text-slate-900 dark:text-white font-mono">{{ $rodaNon }}</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
+                    @endforeach
+                </dl>
+            </x-dashboard-summary-card>
 
         </div>
 
@@ -758,192 +530,13 @@
                 try { window.mySatkerBarChart.destroy(); } catch (e) {}
                 window.mySatkerBarChart = null;
             }
-            if (window.mySatkerFuelChart) {
-                try { window.mySatkerFuelChart.destroy(); } catch (e) {}
-                window.mySatkerFuelChart = null;
-            }
-            if (window.mySatkerFleetChart) {
-                try { window.mySatkerFleetChart.destroy(); } catch (e) {}
-                window.mySatkerFleetChart = null;
-            }
             var b = document.querySelector("#barConsumptionChart");
             if (b) b.innerHTML = '';
-            var fu = document.querySelector("#fuelDonutChart");
-            if (fu) fu.innerHTML = '';
-            var fl = document.querySelector("#satkerFleetDonutChart");
-            if (fl) fl.innerHTML = '';
         }
 
         function initSatkerCharts() {
             destroySatkerCharts();
-            var isDark = document.documentElement.classList.contains('dark');
-            var cardBorderColor = isDark ? '#0f172a' : '#ffffff';
-
-            // ─────────────────────────────────────────────────────────────
-            // 1. DIAGRAM KONSUMSI HARIAN BBM (MODERN AREA & PILLAR SWITCHABLE)
-            // ─────────────────────────────────────────────────────────────
             renderSatkerConsumptionChart();
-
-            // ─────────────────────────────────────────────────────────────
-            // 2. DIAGRAM LINGKAR: SALDO BBM (MODERN DONUT WITH GLOW RING)
-            // ─────────────────────────────────────────────────────────────
-            var fuelEl = document.querySelector("#fuelDonutChart");
-            if (fuelEl && typeof ApexCharts !== 'undefined') {
-                var valP = {{ (float) ($saldoKendaraanPerBbm['Pertamax'] ?? 0) }};
-                var valD = {{ (float) ($saldoKendaraanPerBbm['Pertamina Dex'] ?? 0) }};
-                var fuelTotal = valP + valD;
-                var isMobile = window.innerWidth < 640;
-
-                var fuelOptions = {
-                    chart: {
-                        type: 'donut',
-                        height: isMobile ? 108 : 136,
-                        width: '100%',
-                        fontFamily: 'Inter, Outfit, sans-serif',
-                        animations: { enabled: true, speed: 700 }
-                    },
-                    series: fuelTotal > 0 ? [valP, valD] : [1],
-                    labels: fuelTotal > 0 ? ['Pertamax', 'Pertamina Dex'] : ['Kosong'],
-                    colors: fuelTotal > 0 ? ['#3b82f6', '#10b981'] : [isDark ? '#334155' : '#cbd5e1'],
-                    stroke: {
-                        width: isMobile ? 2 : 3,
-                        colors: [cardBorderColor]
-                    },
-                    legend: { show: false },
-                    dataLabels: { enabled: false },
-                    plotOptions: {
-                        pie: {
-                            donut: {
-                                size: isMobile ? '72%' : '74%',
-                                labels: {
-                                    show: true,
-                                    name: {
-                                        show: true,
-                                        fontSize: isMobile ? '8px' : '9px',
-                                        fontFamily: 'Inter, sans-serif',
-                                        fontWeight: 700,
-                                        color: isDark ? '#94a3b8' : '#64748b',
-                                        offsetY: isMobile ? -2 : -3
-                                    },
-                                    value: {
-                                        show: true,
-                                        fontSize: isMobile ? '11px' : '14px',
-                                        fontFamily: 'Outfit, Inter, sans-serif',
-                                        fontWeight: 900,
-                                        color: isDark ? '#ffffff' : '#0f172a',
-                                        offsetY: isMobile ? 2 : 3,
-                                        formatter: function(val) {
-                                            return parseFloat(val).toLocaleString('id-ID') + ' L';
-                                        }
-                                    },
-                                    total: {
-                                        show: true,
-                                        label: 'TOTAL SALDO',
-                                        color: isDark ? '#94a3b8' : '#64748b',
-                                        fontSize: isMobile ? '7px' : '8px',
-                                        fontWeight: 800,
-                                        formatter: function () {
-                                            return "{{ rtrim(rtrim(number_format($totalSaldoKendaraan, 1, ',', '.'), '0'), ',') }} L";
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    tooltip: {
-                        theme: isDark ? 'dark' : 'light',
-                        y: {
-                            formatter: function (val) {
-                                return parseFloat(val).toLocaleString('id-ID') + ' Liter';
-                            }
-                        }
-                    }
-                };
-                window.mySatkerFuelChart = new ApexCharts(fuelEl, fuelOptions);
-                window.mySatkerFuelChart.render();
-            }
-
-            // ─────────────────────────────────────────────────────────────
-            // 3. DIAGRAM LINGKAR: TIPE RODA (MULTI-SEGMENTED ARMADA DONUT)
-            // ─────────────────────────────────────────────────────────────
-            var satkerFleetEl = document.querySelector("#satkerFleetDonutChart");
-            if (satkerFleetEl && typeof ApexCharts !== 'undefined') {
-                var r2 = {{ (int) $rodaR2 }};
-                var r4 = {{ (int) $rodaR4 }};
-                var r6 = {{ (int) $rodaR6 }};
-                var rNon = {{ (int) $rodaNon }};
-                var totalRoda = r2 + r4 + r6 + rNon;
-                var hasArmada = totalRoda > 0;
-                var isMobile = window.innerWidth < 640;
-
-                var satkerFleetOptions = {
-                    chart: {
-                        type: 'donut',
-                        height: isMobile ? 108 : 136,
-                        width: '100%',
-                        fontFamily: 'Inter, Outfit, sans-serif',
-                        animations: { enabled: true, speed: 700 }
-                    },
-                    series: hasArmada ? [r2, r4, r6, rNon] : [1],
-                    labels: hasArmada ? ['Roda 2', 'Roda 4', 'Roda 6', 'Non Kendaraan'] : ['Belum Ada Data'],
-                    colors: hasArmada ? ['#10b981', '#3b82f6', '#f59e0b', '#8b5cf6'] : [isDark ? '#334155' : '#cbd5e1'],
-                    stroke: {
-                        width: isMobile ? 2 : 3,
-                        colors: [cardBorderColor]
-                    },
-                    legend: { show: false },
-                    dataLabels: { enabled: false },
-                    plotOptions: {
-                        pie: {
-                            donut: {
-                                size: isMobile ? '72%' : '74%',
-                                labels: {
-                                    show: true,
-                                    name: {
-                                        show: true,
-                                        fontSize: isMobile ? '8px' : '9px',
-                                        fontFamily: 'Inter, sans-serif',
-                                        fontWeight: 700,
-                                        color: isDark ? '#94a3b8' : '#64748b',
-                                        offsetY: isMobile ? -2 : -3
-                                    },
-                                    value: {
-                                        show: true,
-                                        fontSize: isMobile ? '11px' : '14px',
-                                        fontFamily: 'Outfit, Inter, sans-serif',
-                                        fontWeight: 900,
-                                        color: isDark ? '#ffffff' : '#0f172a',
-                                        offsetY: isMobile ? 2 : 3,
-                                        formatter: function(val) {
-                                            return val + ' Unit';
-                                        }
-                                    },
-                                    total: {
-                                        show: true,
-                                        label: 'TOTAL ARMADA',
-                                        color: isDark ? '#94a3b8' : '#64748b',
-                                        fontSize: isMobile ? '7px' : '8px',
-                                        fontWeight: 800,
-                                        formatter: function () {
-                                            return "{{ $totalKendaraan }} Unit";
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    tooltip: {
-                        theme: isDark ? 'dark' : 'light',
-                        y: {
-                            formatter: function (val) {
-                                return hasArmada ? val + ' Unit' : '0 Unit';
-                            }
-                        }
-                    }
-                };
-                window.mySatkerFleetChart = new ApexCharts(satkerFleetEl, satkerFleetOptions);
-                window.mySatkerFleetChart.render();
-            }
         }
 
         document.addEventListener('DOMContentLoaded', initSatkerCharts);
