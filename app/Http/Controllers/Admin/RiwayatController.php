@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\RiwayatTopup;
 use App\Models\TransaksiBbm;
 use App\Models\Satker;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\LazyCollection;
 use Barryvdh\DomPDF\Facade\Pdf;
 
 use App\Traits\PaginatesTables;
@@ -13,6 +16,9 @@ use App\Traits\PaginatesTables;
 class RiwayatController extends Controller
 {
     use PaginatesTables;
+
+    // Dompdf keeps the document layout in memory. Use browser printing for longer reports.
+    private const MAX_PDF_ROWS = 500;
 
     public function index(Request $request)
     {
@@ -105,7 +111,7 @@ class RiwayatController extends Controller
     public function print(Request $request)
     {
         // Ambil TransaksiBbm
-        $queryTrx = TransaksiBbm::with(['satker', 'kendaraan.satker', 'personel', 'petugas']);
+        $queryTrx = TransaksiBbm::with(['satker', 'kendaraan.satker', 'personel.satker', 'petugas']);
         $personelAccessControl = \App\Models\Setting::where('key', 'personel_access_control')->value('value') ?? '1';
         if ($personelAccessControl == '0') {
             $queryTrx->whereNull('personel_id');
@@ -120,14 +126,8 @@ class RiwayatController extends Controller
                   ->orWhereHas('personel', function ($sub) use ($search) { $sub->where('nama', 'like', "%$search%"); });
             });
         }
-        $trxs = $queryTrx->get()->map(function($item) {
-            $item->row_type = 'pengisian';
-            $item->sort_date = $item->tanggal;
-            return $item;
-        });
-
         // Ambil RiwayatTopup (keluar)
-        $queryTopup = \App\Models\RiwayatTopup::with(['satker', 'kendaraan.satker', 'user'])->where('tipe', 'keluar');
+        $queryTopup = RiwayatTopup::with(['satker', 'kendaraan.satker', 'user'])->where('tipe', 'keluar');
         if ($request->filled('dari')) $queryTopup->whereDate('created_at', '>=', $request->dari);
         if ($request->filled('sampai')) $queryTopup->whereDate('created_at', '<=', $request->sampai);
         if ($request->filled('satker_id')) $queryTopup->where('satker_id', $request->satker_id);
@@ -135,25 +135,58 @@ class RiwayatController extends Controller
             $search = $request->search;
             $queryTopup->whereHas('kendaraan', function ($sub) use ($search) { $sub->where('no_polisi', 'like', "%$search%"); });
         }
-        $topups = $queryTopup->get()->map(function($item) {
-            $item->row_type = 'potong_saldo';
-            $item->sort_date = $item->created_at;
-            $item->tanggal = $item->created_at;
-            $item->liter = $item->jumlah;
-            $item->nama_driver = "POTONG SALDO";
-            return $item;
+        // Keep the totals and all batches on the same SQLite snapshot.
+        $report = DB::transaction(function () use ($queryTrx, $queryTopup) {
+            $summaryBbm = (clone $queryTrx)
+                ->selectRaw('jenis_bbm, SUM(liter) as total')
+                ->groupBy('jenis_bbm')
+                ->pluck('total', 'jenis_bbm')
+                ->sortKeys();
+
+            $transaksis = $this->mergePrintRows(
+                $queryTrx->orderByDesc('tanggal')->orderBy('id')->lazy(250),
+                $queryTopup->orderByDesc('created_at')->orderBy('id')->lazy(250),
+            );
+
+            $pdfRows = $transaksis->take(self::MAX_PDF_ROWS + 1)->collect();
+            if ($pdfRows->count() > self::MAX_PDF_ROWS) {
+                return response()->view('admin.riwayat.print', compact('transaksis', 'summaryBbm') + ['browserPrint' => true]);
+            }
+
+            return ['transaksis' => $pdfRows, 'summaryBbm' => $summaryBbm];
         });
 
-        $transaksis = $trxs->concat($topups)->sortByDesc('sort_date')->values();
+        if ($report instanceof \Illuminate\Http\Response) {
+            return $report;
+        }
 
-        $summaryBbm = $trxs->groupBy('jenis_bbm')->map(function ($group) {
-            return $group->sum('liter');
-        })->sortKeys();
-
-        $pdf = Pdf::loadView('admin.riwayat.print', compact('transaksis', 'summaryBbm'))
+        $pdf = Pdf::loadView('admin.riwayat.print', $report)
             ->setPaper([0, 0, 609.45, 935.43], 'landscape'); // F4 (215mm x 330mm)
 
         return $pdf->stream('laporan-riwayat-bbm-' . date('Y-m-d_H-i') . '.pdf');
+    }
+
+    private function mergePrintRows(LazyCollection $transactions, LazyCollection $deductions): LazyCollection
+    {
+        return LazyCollection::make(function () use ($transactions, $deductions) {
+            $transactionRows = $transactions->getIterator();
+            $deductionRows = $deductions->getIterator();
+
+            while ($transactionRows->valid() || $deductionRows->valid()) {
+                if ($transactionRows->valid() && (!$deductionRows->valid()
+                    || $transactionRows->current()->tanggal >= $deductionRows->current()->getRawOriginal('created_at'))) {
+                    yield $transactionRows->current();
+                    $transactionRows->next();
+                } else {
+                    $deduction = $deductionRows->current();
+                    $deduction->row_type = 'potong_saldo';
+                    $deduction->tanggal = $deduction->created_at;
+                    $deduction->liter = $deduction->jumlah;
+                    yield $deduction;
+                    $deductionRows->next();
+                }
+            }
+        });
     }
 
     public function destroy(Request $request, TransaksiBbm $transaksi)

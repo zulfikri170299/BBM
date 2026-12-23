@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
+    <meta charset="utf-8">
     <title>Laporan Riwayat Pengisian BBM</title>
     <style>
-        @page { size: 330.2mm 215.9mm landscape; margin: 10mm; }
+        @page { size: 330mm 215mm; margin: 10mm; }
         body { font-family: sans-serif; font-size: 11px; }
         table { width: 100%; border-collapse: collapse; margin-top: 15px; }
         th, td { border: 1px solid #444; padding: 6px; text-align: left; }
@@ -15,11 +16,25 @@
         .text-center { text-align: center; }
         .summary-box { margin-top: 20px; width: 40%; margin-left: auto; page-break-inside: avoid; }
         .footer { margin-top: 30px; font-size: 9px; text-align: right; color: #666; font-style: italic; }
-        .badge { display: inline-block; padding: 2px 5px; font-size: 10px; font-weight: bold; border-radius: 3px; border: 1px solid #aaa; }
+        @if($browserPrint ?? false)
+            .print-actions { margin: 12px 0 20px; text-align: right; }
+            .print-actions button { padding: 8px 14px; cursor: pointer; }
+            .history-table { table-layout: fixed; overflow-wrap: anywhere; }
+            @media print {
+                .print-actions { display: none; }
+                thead { display: table-header-group; }
+                tr { break-inside: avoid; }
+            }
+        @endif
     </style>
 </head>
 <body>
-    @include('components.pdf-header')
+    @if($browserPrint ?? false)
+        <div class="print-actions">
+            <button type="button" onclick="window.print()">Cetak / Simpan PDF</button>
+        </div>
+    @endif
+    @include('components.pdf-header', ['logoSrc' => ($browserPrint ?? false) ? asset('TRIBRATA.png') : null])
     <div class="header">
         <h1>Laporan Riwayat Pengisian BBM</h1>
 
@@ -35,23 +50,24 @@
 
     </div>
 
-    <table>
+    <table class="history-table">
         <thead>
             <tr>
                 <th width="4%">No</th>
-                <th width="12%">Waktu</th>
+                <th width="11%">Waktu</th>
                 @if(!isset($satker))
-                    <th width="18%">Satker</th>
-                @endif                <th width="15%">Kendaraan</th>
-                <th width="12%">No. Polisi</th>
-                <th width="10%">Jenis BBM</th>
+                    <th width="15%">Satker</th>
+                @endif
+                <th width="13%">Kendaraan</th>
+                <th width="11%">No. Polisi</th>
+                <th width="9%">Jenis BBM</th>
                 <th width="15%">Nama Driver</th>
                 <th width="10%" class="text-right">Jumlah (L)</th>
                 <th width="12%">Petugas</th>
             </tr>
         </thead>
         <tbody>
-            @foreach($transaksis as $index => $trx)
+            @forelse($transaksis as $index => $trx)
             @php
                 $isPotong = ($trx->row_type ?? 'pengisian') === 'potong_saldo';
             @endphp
@@ -86,13 +102,11 @@
                 </td>
                 <td>{{ $trx->petugas->name ?? ($trx->user->name ?? '-') }}</td>
             </tr>
-            @endforeach
-            
-            @if($transaksis->isEmpty())
+            @empty
             <tr>
-                <td colspan="8" class="text-center" style="padding: 20px;">Tidak ada data transaksi.</td>
+                <td colspan="{{ isset($satker) ? 8 : 9 }}" class="text-center" style="padding: 20px;">Tidak ada data transaksi.</td>
             </tr>
-            @endif
+            @endforelse
         </tbody>
     </table>
 

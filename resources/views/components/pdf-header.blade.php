@@ -28,7 +28,7 @@
 
 <div style="text-align: left; margin-bottom: {{ $headerMarginBottom }}; font-family: sans-serif;">
     <div style="display: inline-block; text-align: center; font-weight: bold; font-size: {{ $headerTextSize }}; line-height: 1.3;">
-        <img src="{{ public_path('TRIBRATA.png') }}" style="width: {{ $headerLogoWidth }}; height: auto; margin-bottom: 5px; display: block; margin-left: auto; margin-right: auto;">
+        <img src="{{ $logoSrc ?? public_path('TRIBRATA.png') }}" alt="" style="width: {{ $headerLogoWidth }}; height: auto; margin-bottom: 5px; display: block; margin-left: auto; margin-right: auto;">
         <p style="margin: 0;">KEPOLISIAN NEGARA REPUBLIK INDONESIA</p>
         <p style="margin: 0;">DAERAH NUSA TENGGARA BARAT</p>
         <p style="margin: 0; border-bottom: 2px solid #000; padding-bottom: 1px;">{{ $displaySatkerName }}</p>
