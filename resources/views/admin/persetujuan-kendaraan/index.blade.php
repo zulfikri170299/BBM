@@ -529,12 +529,17 @@
                                         @endif
                                     </td>
 
-                                    <!-- Action Buttons (Desktop Only) -->
-                                    <td class="py-3.5 px-4 text-center hidden sm:table-cell">
-                                        @if($isPending)
-                                            <div class="flex items-center justify-center gap-1.5">
+                                    <td class="py-3.5 px-2 sm:px-4 text-center">
+                                        <div class="flex items-center justify-center gap-1.5">
+                                            <button type="button" @click="showDetail = true" title="Detail Kendaraan"
+                                                aria-label="Detail kendaraan {{ $k->no_polisi }}"
+                                                class="inline-flex items-center justify-center gap-1 p-2 rounded-xl text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-500/10 transition">
+                                                @include('satker.kendaraans.ikon-berkas')
+                                                <span class="sm:hidden text-[11px] font-bold">Detail</span>
+                                            </button>
+                                            @if($isPending)
                                                 <!-- Tombol Setujui -->
-                                                <form action="{{ route('admin.persetujuan-kendaraan.approve', $k) }}" method="POST" onsubmit="event.preventDefault(); window.confirmDialog({
+                                                <form class="hidden sm:block" action="{{ route('admin.persetujuan-kendaraan.approve', $k) }}" method="POST" onsubmit="event.preventDefault(); window.confirmDialog({
     title: 'Setujui Kendaraan?',
     message: 'Setujui pengajuan unit kendaraan {{ $k->no_polisi }}?',
     type: 'question',
@@ -548,28 +553,16 @@
                                                 </form>
 
                                                 <!-- Tombol Tolak -->
-                                                <button type="button" @click="openRejectModal('{{ $k->id }}', '{{ $k->no_polisi }}')" title="Tolak dengan Alasan" class="p-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl shadow-sm transition flex items-center justify-center">
+                                                <button type="button" @click="openRejectModal('{{ $k->id }}', '{{ $k->no_polisi }}')" title="Tolak dengan Alasan" class="p-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl shadow-sm transition hidden sm:flex items-center justify-center">
                                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
                                                 </button>
-                                            </div>
-                                        @else
-                                            <span class="text-[11px] text-slate-400 italic">Selesai</span>
-                                        @endif
-                                    </td>
+                                            @else
+                                                <span class="hidden sm:inline text-[11px] text-slate-400 italic">Selesai</span>
+                                            @endif
+                                        </div>
 
-                                    <!-- Detail Button (Mobile Only) -->
-                                    <td class="py-3.5 px-2 text-center sm:hidden">
-                                        <button type="button" @click="showDetail = true" class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-brand-primary dark:bg-white/10 dark:hover:bg-white/15 dark:text-white text-[11px] font-bold shadow-sm transition active:scale-95 border border-brand-primary/20 dark:border-white/10">
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                                            </svg>
-                                            <span>Detail</span>
-                                        </button>
-
-                                        <!-- Mobile Detail Modal -->
                                         <template x-teleport="body">
-                                            <div x-show="showDetail" class="fixed inset-0 z-[9000] flex items-end sm:items-center justify-center p-3 sm:p-4" style="display: none;">
+                                            <div x-show="showDetail" @keydown.escape.window="showDetail = false" class="fixed inset-0 z-[9000] flex items-end sm:items-center justify-center p-3 sm:p-4" style="display: none;">
                                                 <!-- Backdrop -->
                                                 <div x-show="showDetail" x-transition.opacity @click="showDetail = false" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm"></div>
 
@@ -582,7 +575,7 @@
                                                     x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" 
                                                     x-transition:leave-end="opacity-0 translate-y-8 sm:scale-95"
                                                     @click.outside="showDetail = false"
-                                                    class="relative w-full max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-3xl shadow-2xl overflow-hidden z-10 max-h-[90vh] flex flex-col text-slate-800 dark:text-slate-100 text-left">
+                                                    class="relative w-full max-w-4xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-3xl shadow-2xl overflow-hidden z-10 max-h-[90vh] flex flex-col text-slate-800 dark:text-slate-100 text-left">
                                                     
                                                     <!-- Modal Header -->
                                                     <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-white/10 flex items-center justify-between bg-slate-50/70 dark:bg-slate-800/40">
@@ -600,118 +593,23 @@
                                                         </button>
                                                     </div>
 
-                                                    <!-- Modal Body (Scrollable) -->
-                                                    <div class="p-4 sm:p-6 overflow-y-auto space-y-4 text-xs">
-                                                        <!-- Nopol & Status Row -->
-                                                        <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-white/5">
-                                                            <div>
-                                                                <span class="text-[10px] uppercase font-bold text-slate-400 block">Nomor Polisi</span>
-                                                                <span class="text-base font-black font-mono text-slate-900 dark:text-white">{{ $k->no_polisi }}</span>
-                                                            </div>
-                                                            <div class="text-right">
-                                                                <span class="text-[10px] uppercase font-bold text-slate-400 block mb-1">Status</span>
-                                                                @if($k->status_approval === 'pending')
-                                                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30 animate-pulse">
-                                                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Menunggu
-                                                                    </span>
-                                                                @elseif($k->status_approval === 'disetujui')
-                                                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-                                                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Disetujui
-                                                                    </span>
-                                                                @else
-                                                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/30">
-                                                                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Ditolak
-                                                                    </span>
-                                                                @endif
-                                                            </div>
+                                                    @php
+                                                        $usulan = $isEdit && in_array($k->status_approval, ['pending', 'ditolak'], true) ? $changes : [];
+                                                        $fotoSrc = !empty($usulan['foto_path'])
+                                                            ? route('admin.kendaraans.foto', ['kendaraan' => $k, 'usulan' => 1])
+                                                            : ($k->foto_path ? route('admin.kendaraans.foto', $k) : null);
+                                                    @endphp
+                                                    <template x-if="showDetail">
+                                                        <div class="overflow-y-auto bg-white p-3 sm:p-6 text-slate-900 break-words">
+                                                            @include('satker.kendaraans.berkas-tabel', [
+                                                                'kendaraan' => (object) array_replace($k->attributesToArray(), $usulan),
+                                                                'fotoSrc' => $fotoSrc,
+                                                            ])
+                                                            @if($k->status_approval === 'ditolak' && $k->alasan_penolakan)
+                                                                <p class="mt-3 text-sm text-rose-700">Alasan penolakan: {{ $k->alasan_penolakan }}</p>
+                                                            @endif
                                                         </div>
-
-                                                        <!-- Info Grid -->
-                                                        <div class="grid grid-cols-2 gap-2.5">
-                                                            <div class="p-3 rounded-xl bg-slate-50/70 dark:bg-slate-800/30 border border-slate-200/60 dark:border-white/5">
-                                                                <span class="text-[10px] font-bold text-slate-400 uppercase block">Tipe Pengajuan</span>
-                                                                <div class="mt-1">
-                                                                    @if($k->aksi_approval === 'edit')
-                                                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">Edit Data</span>
-                                                                    @elseif($k->aksi_approval === 'import')
-                                                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20">Import Excel</span>
-                                                                    @else
-                                                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">Tambah Baru</span>
-                                                                    @endif
-                                                                </div>
-                                                            </div>
-                                                            <div class="p-3 rounded-xl bg-slate-50/70 dark:bg-slate-800/30 border border-slate-200/60 dark:border-white/5">
-                                                                <span class="text-[10px] font-bold text-slate-400 uppercase block">Jenis BBM</span>
-                                                                <span class="mt-1 font-bold text-xs inline-block text-slate-800 dark:text-slate-200">{{ $k->jenis_bbm }}</span>
-                                                            </div>
-                                                            <div class="p-3 rounded-xl bg-slate-50/70 dark:bg-slate-800/30 border border-slate-200/60 dark:border-white/5">
-                                                                <span class="text-[10px] font-bold text-slate-400 uppercase block">Jenis Kendaraan</span>
-                                                                <span class="mt-1 font-bold text-xs inline-block text-slate-800 dark:text-slate-200">{{ $k->jenis_kendaraan }}</span>
-                                                            </div>
-                                                            <div class="p-3 rounded-xl bg-slate-50/70 dark:bg-slate-800/30 border border-slate-200/60 dark:border-white/5">
-                                                                <span class="text-[10px] font-bold text-slate-400 uppercase block">Spesifikasi</span>
-                                                                <span class="mt-1 font-bold text-xs inline-block text-slate-800 dark:text-slate-200">{{ $k->roda ?: 'Non Roda' }} {{ $k->cc ? '• ' . $k->cc . ' cc' : '' }}</span>
-                                                            </div>
-                                                            <div class="p-3 rounded-xl bg-slate-50/70 dark:bg-slate-800/30 border border-slate-200/60 dark:border-white/5">
-                                                                <span class="text-[10px] font-bold text-slate-400 uppercase block">Diajukan Oleh</span>
-                                                                <span class="mt-1 font-bold text-xs inline-block text-slate-800 dark:text-slate-200 truncate block">{{ $k->diajukanOleh->name ?? 'Admin Satker' }}</span>
-                                                            </div>
-                                                            <div class="p-3 rounded-xl bg-slate-50/70 dark:bg-slate-800/30 border border-slate-200/60 dark:border-white/5">
-                                                                <span class="text-[10px] font-bold text-slate-400 uppercase block">Waktu Pengajuan</span>
-                                                                <span class="mt-1 font-bold text-[11px] inline-block text-slate-800 dark:text-slate-200">{{ $k->updated_at ? $k->updated_at->timezone('Asia/Makassar')->format('d/m/y H:i') . ' WITA' : '-' }}</span>
-                                                            </div>
-                                                        </div>
-
-                                                        <!-- Edit Diffs (jika tipe edit) -->
-                                                        @if($isEdit && count($changes) > 0)
-                                                            <div class="p-3.5 rounded-2xl bg-amber-500/5 border border-amber-500/20 space-y-2">
-                                                                <span class="text-[10px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
-                                                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                                                                    Rincian Perubahan Data:
-                                                                </span>
-                                                                <div class="space-y-1.5">
-                                                                    @if(isset($changes['no_polisi']) && $changes['no_polisi'] !== $k->no_polisi)
-                                                                        <div class="p-2 rounded-lg bg-white dark:bg-slate-800 text-[11px] flex items-center justify-between border border-slate-100 dark:border-white/5">
-                                                                            <span class="font-bold text-slate-500">Nopol:</span>
-                                                                            <div><span class="line-through text-rose-500">{{ $k->no_polisi }}</span> ➔ <span class="text-emerald-600 dark:text-emerald-400 font-bold">{{ $changes['no_polisi'] }}</span></div>
-                                                                        </div>
-                                                                    @endif
-                                                                    @if(isset($changes['jenis_kendaraan']) && $changes['jenis_kendaraan'] !== $k->jenis_kendaraan)
-                                                                        <div class="p-2 rounded-lg bg-white dark:bg-slate-800 text-[11px] flex items-center justify-between border border-slate-100 dark:border-white/5">
-                                                                            <span class="font-bold text-slate-500">Jenis:</span>
-                                                                            <div><span class="line-through text-rose-500">{{ $k->jenis_kendaraan }}</span> ➔ <span class="text-emerald-600 dark:text-emerald-400 font-bold">{{ $changes['jenis_kendaraan'] }}</span></div>
-                                                                        </div>
-                                                                    @endif
-                                                                    @if(isset($changes['jenis_bbm']) && $changes['jenis_bbm'] !== $k->jenis_bbm)
-                                                                        <div class="p-2 rounded-lg bg-white dark:bg-slate-800 text-[11px] flex items-center justify-between border border-slate-100 dark:border-white/5">
-                                                                            <span class="font-bold text-slate-500">BBM:</span>
-                                                                            <div><span class="line-through text-rose-500">{{ $k->jenis_bbm }}</span> ➔ <span class="text-emerald-600 dark:text-emerald-400 font-bold">{{ $changes['jenis_bbm'] }}</span></div>
-                                                                        </div>
-                                                                    @endif
-                                                                    @if(isset($changes['roda']) && $changes['roda'] !== $k->roda)
-                                                                        <div class="p-2 rounded-lg bg-white dark:bg-slate-800 text-[11px] flex items-center justify-between border border-slate-100 dark:border-white/5">
-                                                                            <span class="font-bold text-slate-500">Roda:</span>
-                                                                            <div><span class="line-through text-rose-500">{{ $k->roda ?: '-' }}</span> ➔ <span class="text-emerald-600 dark:text-emerald-400 font-bold">{{ $changes['roda'] }}</span></div>
-                                                                        </div>
-                                                                    @endif
-                                                                    @if(isset($changes['cc']) && $changes['cc'] !== $k->cc)
-                                                                        <div class="p-2 rounded-lg bg-white dark:bg-slate-800 text-[11px] flex items-center justify-between border border-slate-100 dark:border-white/5">
-                                                                            <span class="font-bold text-slate-500">CC:</span>
-                                                                            <div><span class="line-through text-rose-500">{{ $k->cc ?: '-' }}</span> ➔ <span class="text-emerald-600 dark:text-emerald-400 font-bold">{{ $changes['cc'] }}</span></div>
-                                                                        </div>
-                                                                    @endif
-                                                                </div>
-                                                            </div>
-                                                        @endif
-
-                                                        <!-- Alasan Ditolak jika ada -->
-                                                        @if($k->status_approval === 'ditolak' && $k->alasan_penolakan)
-                                                            <div class="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-300">
-                                                                <span class="font-bold block text-xs">Alasan Penolakan:</span>
-                                                                <p class="mt-1 text-[11px] leading-relaxed">{{ $k->alasan_penolakan }}</p>
-                                                            </div>
-                                                        @endif
-                                                    </div>
+                                                    </template>
 
                                                     <!-- Modal Footer / Actions -->
                                                     <div class="p-4 border-t border-slate-100 dark:border-white/10 bg-slate-50 dark:bg-slate-800/50 flex items-center justify-end gap-2">

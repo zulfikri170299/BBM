@@ -33,6 +33,15 @@ class KendaraanController extends Controller
 
     public function index(Request $request)
     {
+        // Tautan kembali dari berkas dan aksi kendaraan tidak membawa parameter daftar.
+        $key = 'admin.kendaraans.filter.' . $request->user()->getAuthIdentifier();
+        $saved = $request->session()->get($key, []);
+        if (!$request->has('satker_id') && $saved) {
+            $request->merge($request->hasAny(['search', 'page', 'per_page'])
+                ? ['satker_id' => $saved['satker_id']]
+                : $saved);
+        }
+
         $query = Kendaraan::with('satker')->latest();
         if (\Illuminate\Support\Facades\Schema::hasColumn('kendaraans', 'status_approval')) {
             $query->where(function ($q) {
@@ -46,7 +55,11 @@ class KendaraanController extends Controller
         }
 
         if ($request->filled('satker_id')) {
+            $request->validate(['satker_id' => 'integer|min:1']);
             $query->where('satker_id', $request->satker_id);
+            $request->session()->put($key, $request->only('satker_id', 'search', 'page', 'per_page'));
+        } else {
+            $request->session()->forget($key);
         }
 
         if ($request->filled('search')) {

@@ -11,7 +11,7 @@
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
                 <h1 class="text-2xl sm:text-3xl font-bold text-slate-800 dark:text-white">Data Kendaraan</h1>
-                <p class="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400">Semua kendaraan dari seluruh Satuan Kerja.</p>
+                <p class="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400">{{ request('satker_id') ? 'Satker: ' . ($satkers->firstWhere('id', request('satker_id'))?->nama_satker ?? 'Tidak ditemukan') : 'Semua kendaraan dari seluruh Satuan Kerja.' }}</p>
             </div>
             <div class="flex items-center gap-1 sm:gap-2 shrink-0">
                 @if(auth()->user()->role === 'super_admin')
@@ -150,10 +150,10 @@
                         <x-per-page :current="request('per_page', 15)" />
                     </div>
 
-                    @if(request('search') || request('satker_id'))
-                        <a href="{{ route('admin.kendaraans.index') }}"
+                    @if(request('search') || request('per_page') || request('page'))
+                        <a href="{{ route('admin.kendaraans.index', request()->only('satker_id')) }}"
                             class="py-2 px-2.5 sm:px-3 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold rounded-xl transition flex items-center gap-1 shrink-0"
-                            title="Reset Semua Filter">
+                            title="Reset pencarian dan halaman">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                             <span class="hidden sm:inline">Reset</span>
                         </a>
@@ -2247,18 +2247,10 @@
 
                         <!-- Footer Actions -->
                         <div class="p-3 sm:p-4 border-t border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-slate-800/40 flex items-center justify-between gap-2.5 shrink-0">
-                            @if(request('satker_id'))
-                                <a href="{{ route('admin.kendaraans.index', array_filter(['search' => request('search'), 'per_page' => request('per_page')])) }}"
-                                    class="px-3 py-2 sm:py-2.5 rounded-xl border border-rose-200 dark:border-rose-900/50 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-xs font-bold transition flex items-center gap-1.5">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                                    <span>Reset Filter</span>
-                                </a>
-                            @else
-                                <button type="button" @click="showFilterSatker = false"
-                                    class="px-3.5 py-2 sm:py-2.5 rounded-xl border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold transition">
-                                    Batal
-                                </button>
-                            @endif
+                            <button type="button" @click="showFilterSatker = false"
+                                class="px-3.5 py-2 sm:py-2.5 rounded-xl border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold transition">
+                                Batal
+                            </button>
 
                             <button type="submit"
                                 class="flex-1 sm:flex-none px-4 sm:px-5 py-2 sm:py-2.5 bg-brand-primary hover:bg-brand-primary/90 text-white text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-brand-primary/25 transition flex items-center justify-center gap-2">
