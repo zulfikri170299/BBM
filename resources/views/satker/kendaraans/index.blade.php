@@ -210,7 +210,8 @@
                             dan
                         @endif
                         @if(isset($rejectedKendaraans) && $rejectedKendaraans->isNotEmpty())
-                            <strong class="text-rose-600 dark:text-rose-400">{{ $rejectedKendaraans->count() }} pengajuan ditolak</strong>
+                            <a href="{{ route('satker.persetujuan-kendaraan.index', ['status' => 'ditolak']) }}"
+                                class="font-bold text-rose-600 dark:text-rose-400 underline">{{ $rejectedKendaraans->count() }} pengajuan ditolak</a>
                         @endif
                         yang dapat dimonitor.
                     </span>

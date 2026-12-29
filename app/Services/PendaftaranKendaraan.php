@@ -21,18 +21,27 @@ class PendaftaranKendaraan
         $fotoSebelumnya = $kendaraan->foto_path;
         $fotoUsulan = data_get($kendaraan->pending_changes, 'foto_path');
 
-        $this->denganFoto($data, function (array $identitas) use ($kendaraan, $ajukan, $fotoUsulan) {
+        $this->denganFoto($data, function (array $identitas) use ($kendaraan, $ajukan) {
             if ($ajukan) {
-                if ($kendaraan->aksi_approval === 'edit' && $fotoUsulan) {
-                    $identitas += ['foto_path' => $fotoUsulan];
+                $pengajuan = [
+                    'status_approval' => 'pending',
+                    'alasan_penolakan' => null,
+                    'disetujui_oleh' => null,
+                    'disetujui_pada' => null,
+                    'diajukan_oleh' => auth()->id(),
+                ];
+
+                // Unit baru belum memiliki data aktif yang perlu dipisahkan dari usulan.
+                if (in_array($kendaraan->status_approval, ['pending', 'ditolak'], true)
+                    && in_array($kendaraan->aksi_approval, ['tambah', 'import'], true)) {
+                    return $kendaraan->update($pengajuan + $identitas);
                 }
 
-                return $kendaraan->update([
-                    'status_approval' => 'pending',
+                $draft = $kendaraan->aksi_approval === 'edit' ? ($kendaraan->pending_changes ?? []) : [];
+
+                return $kendaraan->update($pengajuan + [
                     'aksi_approval' => 'edit',
-                    'alasan_penolakan' => null,
-                    'diajukan_oleh' => auth()->id(),
-                    'pending_changes' => $identitas,
+                    'pending_changes' => $identitas + $draft,
                 ]);
             }
 
