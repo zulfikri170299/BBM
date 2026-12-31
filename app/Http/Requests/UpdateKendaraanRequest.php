@@ -22,7 +22,6 @@ class UpdateKendaraanRequest extends StoreKendaraanRequest
     {
         $kendaraan = $this->route('kendaraan');
         $rules = parent::rules();
-        $rules['no_polisi'] = ['required', 'string', 'max:20', Rule::unique('kendaraans')->ignore($kendaraan)];
         $fotoUsulan = $this->routeIs('satker.*') && $kendaraan->aksi_approval === 'edit'
             ? data_get($kendaraan->pending_changes, 'foto_path')
             : null;
