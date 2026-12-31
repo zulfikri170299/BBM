@@ -31,31 +31,38 @@ class KendaraanExport extends DefaultValueBinder implements FromCollection, With
             ->get();
     }
 
+    protected const IDENTITAS = [
+        'no_polisi' => 'NOMOR POLISI',
+        'jenis_kendaraan' => 'JENIS KENDARAAN',
+        'nomor_rangka' => 'NOMOR RANGKA',
+        'nomor_mesin' => 'NOMOR MESIN',
+        'roda' => 'RODA KENDARAAN',
+        'cc' => 'CC KENDARAAN',
+        'jenis_bbm' => 'JENIS BBM',
+        'kode_barang_siman' => 'KODE BARANG PADA APLIKASI SIMAN',
+        'nup_siman' => 'NUP PADA APLIKASI SIMAN',
+    ];
+
+    protected function columns(): array
+    {
+        return ['satker.nama_satker' => 'SATUAN KERJA'] + self::IDENTITAS;
+    }
+
     public function headings(): array
     {
-        return ['SATKER', 'JENIS KENDARAAN', 'NOPOL', 'RODA', 'JENIS BBM', 'SALDO', 'PIN'];
+        return array_values($this->columns());
     }
 
     public function map($kendaraan): array
     {
-        return [
-            $kendaraan->satker->nama_satker ?? '-',
-            $kendaraan->jenis_kendaraan,
-            $kendaraan->no_polisi,
-            $kendaraan->roda ?: '-',
-            $kendaraan->jenis_bbm,
-            $kendaraan->saldo,
-            (string) $kendaraan->pin,
-        ];
+        return array_map(
+            fn ($field) => data_get($kendaraan, $field),
+            array_keys($this->columns())
+        );
     }
 
     public function bindValue(Cell $cell, $value): bool
     {
-        if ($cell->getRow() > 1 && $cell->getColumn() === 'F' && is_numeric($value)) {
-            $cell->setValueExplicit($value, DataType::TYPE_NUMERIC);
-            return true;
-        }
-
         if (is_string($value)) {
             $cell->setValueExplicit($value, DataType::TYPE_STRING);
             return true;
@@ -69,11 +76,11 @@ class KendaraanExport extends DefaultValueBinder implements FromCollection, With
         $highestRow = $sheet->getHighestRow();
 
         $sheet->freezePane('A2');
-        $sheet->setAutoFilter('A1:G' . $highestRow);
-        $sheet->getStyle('F2:F' . max(2, $highestRow))->getNumberFormat()->setFormatCode('#,##0" Liter"');
+        $lastColumn = $sheet->getHighestDataColumn();
+        $sheet->setAutoFilter("A1:{$lastColumn}{$highestRow}");
 
         // Header style
-        $sheet->getStyle('A1:G1')->applyFromArray([
+        $sheet->getStyle("A1:{$lastColumn}1")->applyFromArray([
             'font' => [
                 'bold' => true,
                 'color' => ['rgb' => 'FFFFFF'],
@@ -90,7 +97,7 @@ class KendaraanExport extends DefaultValueBinder implements FromCollection, With
 
         // Border for whole table
         if ($highestRow > 1) {
-            $sheet->getStyle('A1:G' . $highestRow)->applyFromArray([
+            $sheet->getStyle("A1:{$lastColumn}{$highestRow}")->applyFromArray([
                 'borders' => [
                     'allBorders' => [
                         'borderStyle' => Border::BORDER_THIN,
@@ -98,10 +105,6 @@ class KendaraanExport extends DefaultValueBinder implements FromCollection, With
                     ],
                 ],
             ]);
-
-            // Center alignment for some columns
-            $sheet->getStyle('A2:A' . $highestRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-            $sheet->getStyle('D2:E' . $highestRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
         }
 
         // Set row height for header
