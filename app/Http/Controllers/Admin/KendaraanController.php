@@ -42,33 +42,13 @@ class KendaraanController extends Controller
                 : $saved);
         }
 
-        $query = Kendaraan::with('satker')->latest();
-        if (\Illuminate\Support\Facades\Schema::hasColumn('kendaraans', 'status_approval')) {
-            $query->where(function ($q) {
-                $q->where('status_approval', 'disetujui')
-                  ->orWhereNull('status_approval')
-                  ->orWhere(function ($sub) {
-                      $sub->where('status_approval', 'ditolak')
-                          ->where('aksi_approval', 'edit');
-                  });
-            });
-        }
-
+        $query = Kendaraan::with('satker')->daftarKendaraan($request->input('search'));
         if ($request->filled('satker_id')) {
             $request->validate(['satker_id' => 'integer|min:1']);
             $query->where('satker_id', $request->satker_id);
             $request->session()->put($key, $request->only('satker_id', 'search', 'page', 'per_page'));
         } else {
             $request->session()->forget($key);
-        }
-
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('no_polisi', 'like', "%{$search}%")
-                    ->orWhere('kode_kendaraan', 'like', "%{$search}%")
-                    ->orWhere('jenis_kendaraan', 'like', "%{$search}%");
-            });
         }
 
         $perPage = $this->getPerPage($request);
@@ -347,7 +327,7 @@ class KendaraanController extends Controller
     public function export(Request $request)
     {
         $satkerId = $request->input('satker_id');
-        return Excel::download(new KendaraanExport($satkerId), 'data_kendaraan_' . date('Y-m-d_H-i') . '.xlsx');
+        return Excel::download(new KendaraanExport($satkerId, $request->input('search')), 'data_kendaraan_' . date('Y-m-d_H-i') . '.xlsx');
     }
 
     public function downloadTemplate()

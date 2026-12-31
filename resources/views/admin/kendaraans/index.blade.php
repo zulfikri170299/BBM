@@ -52,7 +52,7 @@
                             Up Saldo</span>
                     </button>
                 @endif
-                <a href="{{ route('admin.kendaraans.export', ['satker_id' => request('satker_id')]) }}" target="_blank"
+                <a href="{{ route('admin.kendaraans.export', request()->only('satker_id', 'search')) }}" target="_blank"
                     rel="nofollow"
                     class="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-amber-600 dark:text-amber-400 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 shadow-sm transition-all duration-200 hover:-translate-y-0.5 group relative shrink-0"
                     title="Export Excel">

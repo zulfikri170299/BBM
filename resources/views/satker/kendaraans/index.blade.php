@@ -87,7 +87,7 @@
 
             <!-- Action Buttons -->
             <div class="flex flex-wrap items-center gap-2 lg:justify-end">
-                <a href="{{ route('satker.kendaraans.export') }}"
+                <a href="{{ route('satker.kendaraans.export', request()->only('search')) }}"
                     class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold rounded-xl shadow-sm shadow-emerald-600/20 transition-all text-xs flex items-center gap-1.5 shrink-0 whitespace-nowrap"
                     title="Export Data ke Excel">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

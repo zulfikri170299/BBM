@@ -85,6 +85,30 @@ class Kendaraan extends Model
         return $this->belongsTo(User::class, 'disetujui_oleh');
     }
 
+    public function scopeDaftarKendaraan($query, ?string $search = null)
+    {
+        if (\Illuminate\Support\Facades\Schema::hasColumn('kendaraans', 'status_approval')) {
+            $query->where(function ($q) {
+                $q->where('status_approval', 'disetujui')
+                  ->orWhereNull('status_approval')
+                  ->orWhere(function ($sub) {
+                      $sub->where('status_approval', 'ditolak')
+                          ->where('aksi_approval', 'edit');
+                  });
+            });
+        }
+
+        if (filled($search)) {
+            $query->where(function ($q) use ($search) {
+                $q->where('no_polisi', 'like', "%{$search}%")
+                    ->orWhere('kode_kendaraan', 'like', "%{$search}%")
+                    ->orWhere('jenis_kendaraan', 'like', "%{$search}%");
+            });
+        }
+
+        return $query->latest();
+    }
+
     public function scopeDisetujui($query)
     {
         return $query->where('status_approval', 'disetujui');

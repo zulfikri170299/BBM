@@ -29,31 +29,12 @@ class KendaraanController extends Controller
         $satkerId = $user->satker_id;
         $search = $request->input('search');
 
-        // Tabel utama kendaraan HANYA menampilkan kendaraan yang SUDAH DISETUJUI
-        $query = Kendaraan::with('satker');
-        if (\Illuminate\Support\Facades\Schema::hasColumn('kendaraans', 'status_approval')) {
-            $query->where(function ($q) {
-                $q->where('status_approval', 'disetujui')
-                  ->orWhereNull('status_approval')
-                  ->orWhere(function ($sub) {
-                      $sub->where('status_approval', 'ditolak')
-                          ->where('aksi_approval', 'edit');
-                  });
-            });
-        }
+        $query = Kendaraan::with('satker')->daftarKendaraan($search);
         if ($user->role !== 'super_admin') {
             $query->where('satker_id', $satkerId);
         }
 
-        if ($search) {
-            $query->where(function ($q) use ($search) {
-                $q->where('no_polisi', 'like', "%{$search}%")
-                    ->orWhere('kode_kendaraan', 'like', "%{$search}%")
-                    ->orWhere('jenis_kendaraan', 'like', "%{$search}%");
-            });
-        }
-
-        $kendaraans = $query->latest()->paginate($this->getPerPage($request))->withQueryString();
+        $kendaraans = $query->paginate($this->getPerPage($request))->withQueryString();
 
         // Batch pre-load status hutang belum dibayar dalam 1 query untuk menghindari N+1 query per baris
         $unpaidHutangs = \App\Models\Hutang::where('status', 'belum_dibayar');
@@ -976,7 +957,7 @@ class KendaraanController extends Controller
         }
     }
 
-    public function export()
+    public function export(Request $request)
     {
         $user = auth()->user();
         $satkerName = $user->satker->nama_satker ?? 'Satker';
@@ -987,7 +968,7 @@ class KendaraanController extends Controller
             'aktivitas' => "Melakukan Export Data Kendaraan Satker: {$satkerName}"
         ]);
 
-        return Excel::download(new \App\Exports\SatkerKendaraanExport($user->satker_id), $fileName);
+        return Excel::download(new \App\Exports\SatkerKendaraanExport($user->satker_id, $request->input('search')), $fileName);
     }
 
     public function downloadTemplate()
